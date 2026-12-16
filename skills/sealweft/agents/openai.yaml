@@ -1,0 +1,4 @@
+interface:
+  display_name: "SealWeft"
+  short_description: "Verify file transfers and encrypt for one age recipient"
+  default_prompt: "Use $sealweft to check my handoff against the expected files and signer, then explain what has been verified."
