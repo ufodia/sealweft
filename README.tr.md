@@ -57,6 +57,12 @@ python -I -B skills/sealweft/scripts/sealweft.py --json verify examples/received
 
 Aynı komutta `examples/received` yerine `examples/original` yazınca sonuç 0 olur. Orijinal klasörü `--pin` ve değerini çıkartarak kontrol ettiğinde ise 3 alırsın. Dosyalar listeyle tutarlıdır ancak listenin kaynağı bağımsız olarak doğrulanmamıştır. Buradaki özet yalnızca örnek içindir.
 
+Aynı teslimatı [standart bir SHA512SUMS listesiyle](examples/SHA512SUMS) de denetleyebilirsin. Üç fark aynı kalır. Dosya satırlarında SHA-512 kullanılır. `--pin` ise her zaman listenin tamamının SHA-256 özetidir.
+
+```sh
+python -I -B skills/sealweft/scripts/sealweft.py --json verify examples/received --sums512 examples/SHA512SUMS --pin d1627a947f96feb6f2a033bf072121a3bbd1e0aa44eeb567ece73c4be7cc0443
+```
+
 ## Beceriyi kur
 
 İlk satır yapılacak işlemi gösterir. İkinci satır yerel dosyaları kopyalar ve yeniden okuyarak denetler. Farklı bir kurulum varsa üzerine yazmaz.
@@ -95,6 +101,7 @@ python -I -B skills/sealweft/scripts/sealweft.py --json verify kopya --manifest 
 |---|---|
 | Tek dosyanın özetini karşılaştır | `check DOSYA --sha256 OZET` veya `--sha512 OZET` |
 | Yayımlanmış listede doğru satırı ara | `check DOSYA --sums SHA256SUMS --entry TAM_AD --pin LISTE_OZETI` |
+| Tam teslimatı listeyle karşılaştır | `verify KOPYA --sums SHA256SUMS --pin LISTE_OZETI`. Listeyi klasörün dışında tut. Her iki komutta SHA512SUMS için `--sums512` seç. Boş klasörler bu listelerde yer almaz. |
 | İmzalayanı doğrula | Liste veya klasör kontrolüne `--signature IMZA --public-key ANAHTAR.pub --fingerprint SHA256:…` ekle. |
 | ZIP farkını incele | `zip-compare eski.zip yeni.zip`. Aynı içerik, farklı arşiv özetini geçerli kılmaz. |
 | Şifreli kopya oluştur | `encrypt DOSYA --recipient-file alici.txt --pin ALICI_OZETI --out kopya.age` |

@@ -28,6 +28,10 @@ We also looked at [trending agent skills](https://www.skills.sh/trending) and co
 4. **Make wrong-recipient and overwrite mistakes harder.** The [age manual](https://github.com/FiloSottile/age/blob/main/doc/age.1.ronn) describes output handling and recipient behavior. Pass one pinned public recipient, stage output privately and publish only after completion. Check real restores and a different recipient in [encryption tests](../tests/test_age.py).
 5. **Deliver a portable skill.** Test dry runs, duplicate installation and preservation of a local edit for [both supported hosts](../tests/test_install.py). Use [CI](../.github/workflows/checks.yml) to test the published examples with all optional integrations enabled.
 
+## Complete deliveries from standard lists
+
+The [AIWG integrity-verification skill](https://github.com/jmagly/aiwg/blob/12e72c9c1b09203ad6143980ab8f5b0cc6c1c130/agentic/code/frameworks/media-curator/skills/integrity-verification/SKILL.md) ([MIT](https://github.com/jmagly/aiwg/blob/12e72c9c1b09203ad6143980ab8f5b0cc6c1c130/LICENSE)) illustrates checking every file against a list. [Debian's installation guide](https://www.debian.org/releases/stable/amd64/ch04s07.en.html) documents both SHA256SUMS and SHA512SUMS. SealWeft independently implements two-way file comparison using plain lists. The reference is checked before the directory is read. No external scripts, embedded header conventions or additional signature formats are required. The [example](../examples/SHA512SUMS) keeps one matching row while three discrepancies remain in the delivery.
+
 ## Limits of the evidence
 
 The automated suite uses synthetic data. It does not test user backups, key custody, real signer authorization, business retention rules or host integrity. The code has no independent cryptographic audit. No new cipher, signature algorithm or key-management service is introduced.

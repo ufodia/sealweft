@@ -45,11 +45,16 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(receipt, tree.encode(tree.inventory(base / "original")))
         pin = "683034e615ecc165323c656b36f6a63b2db6a7876bf167c696f50e492177cbb1"
         self.assertEqual(sha256(receipt).hexdigest(), pin)
+        list_pin = "d1627a947f96feb6f2a033bf072121a3bbd1e0aa44eeb567ece73c4be7cc0443"
+        self.assertEqual(sha256((base / "SHA512SUMS").read_bytes()).hexdigest(), list_pin)
         for folder, code in (("original", 0), ("received", 1)):
             result = self.cli("verify", base / folder, "--manifest", base / "receipt.json", "--pin", pin)
             self.assertEqual(result["exit"], code)
+            batch = self.cli("verify", base / folder, "--sums512", base / "SHA512SUMS", "--pin", list_pin)
+            self.assertEqual(batch["exit"], code)
             for key in ("missing", "added", "changed"):
                 self.assertEqual(result["counts"][key], code)
+                self.assertEqual(batch["counts"][key], code)
 
     def test_unexpected_options_do_not_echo_input(self):
         result = self.cli("hash", self.item, "--unknown", "DO-NOT-PRINT")
@@ -74,7 +79,8 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [self.item])
 
     def test_tree_changes_between_passes(self):
-        def add_file(path):
+        def add_file(path, algorithm):
+            self.assertEqual(algorithm, "sha256")
             (self.root / "new.txt").write_bytes(b"new")
             return sha256(path.read_bytes()).hexdigest()
         with patch.object(tree, "digest", add_file), self.assertRaises(sw_io.Problem) as error:

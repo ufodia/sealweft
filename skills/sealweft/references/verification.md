@@ -9,6 +9,17 @@ Use `sw` below as shorthand for `python -I -B "<skill>/scripts/sealweft.py" --js
 3. If the publisher requires a signature, identify its actual format first. OpenPGP, Minisign, Sigstore, Authenticode and SSH signatures in other namespaces require their native workflows. Do not reinterpret any of those as a SealWeft signature.
 4. If a ZIP's checksum differs and a known earlier copy exists, `sw zip-compare old.zip new.zip` can explain whether file paths and bytes also changed. An equal payload is consistent with repacking. It does not identify the cause. Keep the archive mismatch open until a new independently trusted reference is available.
 
+## Complete file list
+
+Use this check when the sender meant to deliver precisely the files on the list. Keep metadata and signatures beside the delivery directory. A list or signature stored inside that directory is itself an extra file unless explicitly listed. Never exclude an unexpected file silently.
+
+```text
+sw verify delivery --sums SHA256SUMS --pin LIST_SHA256
+sw verify delivery --sums512 SHA512SUMS --signature SHA512SUMS.sig --public-key signer.pub --fingerprint SHA256:TRUSTED_VALUE
+```
+
+The selected algorithm applies to the file rows. The optional metadata pin remains SHA-256 for either list. SealWeft compares the scanned paths in both directions. A matching first entry cannot clear a missing sibling. `coverage=files_only` excludes empty directories. For a single download from a multi-platform release use `sw check package.bin --sums512 SHA512SUMS --entry dist/package.bin` with the required reference options.
+
 ## Folder handoff
 
 - While the source is still trusted and stationary, run `sw manifest original --out before.json`. Keep the receipt private. Record `manifest_sha256` in a trusted separate record tied to this transfer and date. Creating a receipt after losing the source cannot establish its historical contents.

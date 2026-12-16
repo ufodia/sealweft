@@ -51,6 +51,12 @@ python -I -B skills/sealweft/scripts/sealweft.py --json verify examples/received
 | `draft.txt` | Unexpected addition |
 | `notes.txt` | Unchanged |
 
+You can check the same delivery against [a standard SHA512SUMS list](examples/SHA512SUMS). Expect the same three differences. The example pin covers the list bytes with SHA-256. The file rows use SHA-512.
+
+```sh
+python -I -B skills/sealweft/scripts/sealweft.py --json verify examples/received --sums512 examples/SHA512SUMS --pin d1627a947f96feb6f2a033bf072121a3bbd1e0aa44eeb567ece73c4be7cc0443
+```
+
 ## Install the agent skill
 
 From a reviewed checkout, preview then install the 11 skill files. Choose `codex`, `claude` or `both`. The local installer checks the copy, preserves differing installations and performs no downloads.
@@ -74,6 +80,7 @@ Use `python -I -B skills/sealweft/scripts/sealweft.py --json` followed by one of
 |---|---|---|
 | What did I download? | `hash FILE` or `check FILE --sha256 HEX` | A local measurement alone gives no publisher identity. Direct SHA-512 is also supported. |
 | Does this file match a release list? | `check FILE --sums LIST --entry NAME --pin HEX` | The pin covers the **list**. The selected row covers the file. |
+| Did the complete file set arrive? | `verify COPY --sums LIST --pin HEX` | Keep the list outside the copy. Use `--sums512` for SHA512SUMS in either list workflow. Empty directories are outside list coverage. |
 | Can I compare this folder after transfer? | `manifest SOURCE --out before.json` | Store the returned manifest digest separately. Keep the receipt outside both trees. |
 | Is my restored copy complete? | `verify RESTORE --manifest before.json --pin HEX` | Includes extra files and empty directories. Relative names require `--details`. |
 | Were two ZIPs packaged differently? | `zip-compare OLD.zip NEW.zip` | A payload match cannot clear an archive mismatch. No extraction. |

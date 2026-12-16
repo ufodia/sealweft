@@ -124,6 +124,36 @@ class OpenSSHChecks(unittest.TestCase):
         (self.root / "manifest").write_bytes(changed)
         self.assertEqual(invoke(hashlib.sha256(changed).hexdigest(), 1)["code"], "signature_rejected")
 
+    def test_signed_complete_sha512_list_requires_original_bytes_and_complete_tree(self):
+        folder = self.root / "delivery"
+        folder.mkdir()
+        (folder / "a").write_bytes(b"left")
+        (folder / "b").write_bytes(b"right")
+        self.data = b"".join(hashlib.sha512((folder / name).read_bytes()).hexdigest().encode()
+                             + b"  " + name.encode() + b"\r\n" for name in ("a", "b"))
+        self.sign()
+        listing = self.root / "manifest"
+        cli = Path(sw_sign.__file__).with_name("sealweft.py")
+        args = [sys.executable, "-I", "-B", cli, "--json", "verify", folder,
+                "--sums512", listing, "--signature", self.sig,
+                "--public-key", self.public, "--fingerprint", self.pin]
+
+        def invoke(status):
+            run = subprocess.run(args, capture_output=True, timeout=20)
+            self.assertEqual(run.returncode, status, run.stdout)
+            return json.loads(run.stdout)
+
+        matched = invoke(0)
+        self.assertEqual((matched["anchor"], matched["coverage"]), ("signature", "files_only"))
+        self.assertEqual((matched["algorithm"], matched["listed_files"]), ("sha512", 2))
+        (folder / "b").unlink()
+        failure = invoke(1)
+        self.assertEqual((failure["authenticity"], failure["counts"]["missing"]), ("pinned_key", 1))
+        (folder / "a").unlink()
+        folder.rmdir()
+        listing.write_bytes(self.data.replace(b"\r\n", b"\n"))
+        self.assertEqual(invoke(1)["code"], "signature_rejected")
+
     def test_other_key_signature_rejected_even_with_matching_provided_pin(self):
         self.sign()
         self.keygen("-q", "-t", "ed25519", "-f", "other", "-N", "", "-C", "test")

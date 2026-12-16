@@ -39,7 +39,7 @@ def register(path: str, seen: set[str]) -> None:
     seen.add(key)
 
 
-def inventory(root: Path) -> dict:
+def _scan(root: Path, algorithm: str) -> tuple[list[str], list[dict]]:
     """Take two path/stat inventories around the streaming read."""
     def walk() -> dict:
         if not stat.S_ISDIR(inspect_path(root).st_mode):
@@ -71,9 +71,14 @@ def inventory(root: Path) -> dict:
         if is_dir:
             dirs.append(name)
         else:
-            files.append({"path": name, "bytes": stamp[2], "sha256": digest(path)})
+            files.append({"path": name, "bytes": stamp[2], algorithm: digest(path, algorithm)})
     if before != walk():
         raise changed()
+    return dirs, files
+
+
+def inventory(root: Path) -> dict:
+    dirs, files = _scan(root, "sha256")
     return {"format": FORMAT, "directories": dirs, "files": files}
 
 
@@ -128,16 +133,15 @@ def parse(data: bytes) -> dict:
     return obj
 
 
-def compare(old: dict, new: dict, details: bool) -> dict:
-    left = {row["path"]: row for row in old["files"]}
-    right = {row["path"]: row for row in new["files"]}
-    groups = {
+def _file_groups(left: dict, right: dict) -> dict[str, set[str]]:
+    return {
         "missing": left.keys() - right.keys(),
         "added": right.keys() - left.keys(),
         "changed": {p for p in left.keys() & right.keys() if left[p] != right[p]},
-        "directories_missing": set(old["directories"]) - set(new["directories"]),
-        "directories_added": set(new["directories"]) - set(old["directories"]),
     }
+
+
+def _report(groups: dict[str, set[str]], details: bool) -> dict:
     result = {"counts": {k: len(v) for k, v in groups.items()},
               "integrity": "mismatch" if any(groups.values()) else "match"}
     if details:
@@ -146,19 +150,29 @@ def compare(old: dict, new: dict, details: bool) -> dict:
     return result
 
 
-def select_sum(data: bytes, entry: str) -> str:
-    """Read strict GNU SHA256SUMS. Names are exact strings, never filesystem targets."""
+def compare(old: dict, new: dict, details: bool) -> dict:
+    groups = _file_groups({row["path"]: row for row in old["files"]},
+                          {row["path"]: row for row in new["files"]})
+    groups["directories_missing"] = set(old["directories"]) - set(new["directories"])
+    groups["directories_added"] = set(new["directories"]) - set(old["directories"])
+    return _report(groups, details)
+
+
+def _sums(data: bytes, algorithm: str) -> dict[str, str]:
+    """Read strict GNU lists. Names are comparison keys, never filesystem targets."""
+    width = {"sha256": 64, "sha512": 128}[algorithm]
+    line_format = re.compile(rf"([a-fA-F0-9]{{{width}}}) [ *](.+)")
     try:
         text = data.decode("utf-8")
     except UnicodeError:
-        raise Problem("sums_encoding", "Use an unescaped UTF-8 SHA256SUMS list.") from None
+        raise Problem("sums_encoding", "Use an unescaped UTF-8 checksum list.") from None
     sums = {}
     for line in text.replace("\r\n", "\n").split("\n"):
         if line == "":
             continue
-        match = re.fullmatch(r"([a-fA-F0-9]{64}) [ *](.+)", line)
+        match = line_format.fullmatch(line)
         if not match:
-            raise Problem("invalid_sums", "Expected GNU SHA256SUMS lines with a two-character separator.")
+            raise Problem("invalid_sums", f"Expected GNU {algorithm.upper()}SUMS lines with a two-character separator.")
         value, name = match.groups()
         for part in name.split("/"):
             check_name(part)
@@ -167,6 +181,34 @@ def select_sum(data: bytes, entry: str) -> str:
         if len(sums) >= MAX_ENTRIES:
             raise Problem("size_limit", "Checksum list exceeds the entry limit.")
         sums[name] = value.lower()
+    if not sums:
+        raise Problem("empty_sums", "The checksum list contains no file entries.")
+    return sums
+
+
+def select_sum(data: bytes, entry: str, algorithm: str = "sha256") -> str:
+    sums = _sums(data, algorithm)
     if entry not in sums:
         raise Problem("entry_missing", "Select an exact relative name from the checksum list.")
     return sums[entry]
+
+
+def compare_sums(root: Path, data: bytes, algorithm: str, details: bool) -> dict:
+    """Require a single portable file tree before measuring the caller-selected directory."""
+    expected = _sums(data, algorithm)
+    seen, directories = set(), set()
+    for name in expected:
+        if unicodedata.normalize("NFC", name) != name:
+            raise Problem("sums_name", "Use NFC relative paths in a whole-folder checksum list.")
+        register(name, seen)
+        parent = name.rpartition("/")[0]
+        while parent and parent not in directories:
+            # Register implicit directories too, so a and A/file cannot both pass.
+            register(parent, seen)
+            directories.add(parent)
+            parent = parent.rpartition("/")[0]
+
+    _, files = _scan(root, algorithm)
+    observed = {row["path"]: row[algorithm] for row in files}
+    return dict(algorithm=algorithm, coverage="files_only", files=len(files),
+                listed_files=len(expected), **_report(_file_groups(expected, observed), details))

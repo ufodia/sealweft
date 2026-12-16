@@ -35,6 +35,10 @@ def arguments(argv):
         sub.add_argument(target, type=Path)
         return sub
 
+    def lists(group):
+        group.add_argument("--sums", type=Path, help="plain GNU SHA256SUMS in UTF-8")
+        group.add_argument("--sums512", type=Path, help="plain GNU SHA512SUMS in UTF-8")
+
     def reference(sub):
         sub.add_argument("--pin", help="independently obtained SHA-256 of the exact metadata bytes")
         sub.add_argument("--signature", type=Path, help="OpenSSH detached signature over the metadata")
@@ -43,18 +47,20 @@ def arguments(argv):
         sub.add_argument("--ssh-keygen", help="absolute path to a trusted ssh-keygen")
 
     command("hash", "Compute a SHA-256 digest without making a verification claim.", "file")
-    sub = command("check", "Compare one file against a digest or a named SHA256SUMS entry.", "file")
+    sub = command("check", "Compare one file against a digest or a named checksum entry.", "file")
     source = sub.add_mutually_exclusive_group(required=True)
     source.add_argument("--sha256")
     source.add_argument("--sha512")
-    source.add_argument("--sums", type=Path, help="GNU SHA256SUMS in UTF-8")
+    lists(source)
     sub.add_argument("--entry", help="exact relative filename in the list, including case")
     reference(sub)
 
     sub = command("manifest", "Inventory a folder and write a new receipt outside it.", "root")
     sub.add_argument("--out", type=Path, required=True)
-    sub = command("verify", "Compare a complete folder to a receipt, including empty directories.", "root")
-    sub.add_argument("--manifest", type=Path, required=True)
+    sub = command("verify", "Compare a folder with a receipt or a complete file checksum list.", "root")
+    source = sub.add_mutually_exclusive_group(required=True)
+    source.add_argument("--manifest", type=Path, help="SealWeft receipt, including empty directories")
+    lists(source)
     sub.add_argument("--details", action="store_true", help="include up to 20 relative names per change type")
     reference(sub)
 
@@ -106,18 +112,22 @@ def verdict(result: dict) -> tuple[int, dict]:
     return 0, dict(result, outcome="verified", scope="Bytes match the supplied reference.")
 
 
+def read_list(args):
+    algorithm = "sha512" if args.sums512 is not None else "sha256"
+    data = read_small(args.sums512 or args.sums, tree.MAX_METADATA)
+    return algorithm, data, references(args, data)
+
+
 def check(args):
-    if args.sums is not None:
+    if args.sums is not None or args.sums512 is not None:
         if not args.entry:
             raise Problem("missing_entry", "Specify the exact listed filename with --entry.")
-        data = read_small(args.sums, tree.MAX_METADATA)
-        result = references(args, data)
-        expected = tree.select_sum(data, args.entry)
-        algorithm = "sha256"
+        algorithm, data, result = read_list(args)
+        expected = tree.select_sum(data, args.entry, algorithm)
     else:
         if any(v is not None for v in (args.entry, args.signature, args.public_key,
                                        args.fingerprint, args.ssh_keygen, args.pin)):
-            raise Problem("unexpected_options", "Metadata options require --sums.")
+            raise Problem("unexpected_options", "Metadata options require --sums or --sums512.")
         algorithm = "sha256" if args.sha256 is not None else "sha512"
         expected = full_hex(getattr(args, algorithm), 64 if algorithm == "sha256" else 128)
         result = {"anchor": "supplied_digest", "authenticity": "unverified"}
@@ -142,6 +152,9 @@ def manifest(root: Path, out: Path) -> dict:
 
 
 def verify(args):
+    if args.manifest is None:
+        algorithm, data, trust = read_list(args)
+        return verdict(dict(trust, **tree.compare_sums(args.root, data, algorithm, args.details)))
     data = read_small(args.manifest, tree.MAX_METADATA)
     trust = references(args, data)
     wanted = tree.parse(data)
