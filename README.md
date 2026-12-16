@@ -1,18 +1,33 @@
-<img src="docs/cover.svg" width="100%" alt="SealWeft checks matched, changed, missing and added files in a handoff.">
+<p align="center">
+  <img src="docs/studio.svg" width="100%" alt="SealWeft finds a missing file, an unexpected file and a same-size edit in a sample handoff.">
+</p>
 
-[**Türkçe**](README.tr.md) · [Research and design](docs/research.md) · [Agent instructions](skills/sealweft/SKILL.md) · [Checks](https://github.com/ufodia/sealweft/actions/workflows/checks.yml) · [MIT](LICENSE)
+<p align="center">
+  <a href="https://ufodia.github.io/sealweft/">Visual walkthrough</a> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="#try-it-in-a-minute">Demo</a> ·
+  <a href="#install-the-agent-skill">Install</a> ·
+  <a href="docs/research.md">Research</a> ·
+  <a href="skills/sealweft/SKILL.md">Agent instructions</a> ·
+  <a href="https://github.com/ufodia/sealweft/actions/workflows/checks.yml">Checks</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
 
 # SealWeft
 
-**A local agent skill and command-line tool for downloads, restores and encrypted handoffs.** Compare an entire folder with a trusted receipt, verify the signing key behind that receipt, diagnose ZIP differences or encrypt a file for one confirmed recipient.
+**The inventory signature checks out. Did the right files arrive?**
 
-A supplier can send a valid signed inventory and still deliver the wrong files. SealWeft reports both findings together.
+SealWeft is a local agent skill and command-line tool. Compare a restored folder with a trusted inventory, check a download, diagnose differences between ZIPs or encrypt a file for one confirmed recipient.
+
+A legitimate signer can send the correct list alongside the wrong files. In the sample delivery, **one file is missing, one is unexpected, and one changed without growing or shrinking**. Keep the original until all three differences are resolved.
 
 ```text
-Receipt signature   Matches the pinned key
-Delivery            1 missing · 1 extra · 1 changed
-Decision            Hold the transfer and keep the original
+$sealweft Check the examples/received folder against examples/receipt.json.
+Report only the counts. Explain what the comparison proves and whether
+we have independent evidence for the list itself.
 ```
+
+After cloning, open [site/index.html](site/index.html) in your browser for the local walkthrough.
 
 ## Try it in a minute
 

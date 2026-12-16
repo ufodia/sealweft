@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SealWeft · Did the right files arrive?</title>
+<meta name="description" content="SealWeft checks the signature on a receipt and the files that actually arrived. Try a sample delivery with equal file counts on both sides.">
+<meta name="theme-color" content="#0c2225">
+<link rel="canonical" href="https://ufodia.github.io/sealweft/">
+<meta property="og:title" content="SealWeft · Did the right files arrive?">
+<meta property="og:type" content="website">
+<meta property="og:description" content="SealWeft checks the signature on a receipt and the files that actually arrived. Try a sample delivery with equal file counts on both sides.">
+<meta property="og:url" content="https://ufodia.github.io/sealweft/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c2225'/%3E%3Cg transform='translate(4 4) scale(.75)' color='white'%3E%3Cpath d='M3 10l7-7 12 12 7-7M3 18l7-7 12 12 7-7M3 26l7-7 12 12 7-7' fill='none' stroke='currentColor' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--night:#0c2225;--glow:#89edcb;--tone:#075d54}
+*{box-sizing:border-box}
+:root{--paper:#f8f7f2;--rule:#d1d3ca;--slate:#4e5858;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif}
+body{margin:0;color:var(--night);background:var(--paper);font-family:Arial,"Liberation Sans",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden],html:lang(en) [lang=tr],html:lang(tr) [lang=en]{display:none!important}
+button,a{font:inherit;color:inherit;transition:background-color .22s,color .22s}
+a{text-underline-offset:.26em}
+button{cursor:pointer;border:0;padding:0;background:none}
+a:focus-visible,button:focus-visible,code:focus-visible{outline:3px solid var(--tone);outline-offset:5px}
+.dark :focus-visible{outline-color:var(--glow)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font:normal clamp(56px,6.2vw,95px)/1 var(--serif);letter-spacing:-.052em;text-wrap:balance}
+em{font-weight:400;color:var(--tone)}
+header,main,footer{width:min(1250px,90%);margin-inline:auto}
+header,.brand,nav,.pill,.toolbar,.buttons,.row,footer,.copy{display:flex;align-items:center}
+header,footer,.toolbar,.row{justify-content:space-between}
+header{min-height:88px;border-bottom:1px solid var(--rule)}
+.brand{gap:10px;font-size:24px;letter-spacing:-1px;font-weight:750;text-decoration:none}
+.logo{width:34px;color:var(--tone)}
+nav{gap:28px;font-size:15px}
+nav a,.pill,.example,.copy{text-decoration:none;font-weight:600}
+nav a:hover,footer a:hover{color:var(--tone);text-decoration:underline}
+#language{min-width:46px;min-height:44px;font:600 15px var(--mono);text-decoration:underline;text-underline-offset:5px}
+.opening{display:grid;grid-template-columns:.94fr 1.06fr;gap:4%;align-items:center;min-height:620px;padding-block:clamp(54px,6.8vw,110px)}
+.tag,.number,.toolbar,.caption{font:600 13px/1.4 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.tag{color:var(--tone);display:flex;align-items:center;gap:12px}
+.tag:before{content:"";width:27px;height:2px;background:currentColor}
+h1{margin:30px 0 25px}
+h1 em{display:block}
+.lead{font-size:clamp(18px,1.42vw,22px);line-height:1.55;color:var(--slate);max-width:43ch;text-wrap:pretty}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:21px;margin-top:34px}
+.pill,.copy{border-radius:9px;padding:0 21px;background:var(--night);color:white;min-height:54px;gap:18px;justify-content:center}
+.pill:hover,.copy:hover{background:var(--tone)}
+.icon{display:inline-block;font-size:1.35em;font-weight:400}
+.example{padding:13px 0;color:var(--tone);text-decoration:underline;text-underline-offset:5px}
+.dark{background:var(--night);color:white}
+.instrument{border-radius:22px;padding:20px 24px 25px;box-shadow:0 24px 38px -32px #061d3659;background-image:radial-gradient(ellipse at 80% 20%,#ffffff08,transparent 70%)}
+.toolbar{padding:0 7px 10px;border-bottom:1px solid #ffffff2a;color:var(--glow)}
+#replay{display:flex;gap:6px;min-height:44px;align-items:center;letter-spacing:.01em;font-weight:400;color:#fff}
+#replay svg{width:18px}
+#replay:hover{color:var(--glow)}
+.plot{isolation:isolate;position:relative;background-image:radial-gradient(#ffffff14 .85px,transparent 1px);background-size:18px 18px}
+.plot svg{display:block;margin:auto;max-height:407px;width:100%;aspect-ratio:560/410}
+.mono{font-family:var(--mono)}
+.buttons{background:#0003;padding:4px;border-radius:10px;gap:4px}
+#switch .swap{display:grid}#switch .swap>span{grid-area:1/1}#switch .swap>[hidden]{display:block!important;visibility:hidden}.buttons button{transition:none;color:#fff;flex:1;font-size:16px;min-height:45px;border-radius:7px;font-weight:600;padding:9px 5px}
+.buttons button[aria-pressed=true]{color:var(--night);background:var(--glow)}
+.buttons button[aria-pressed=false]:hover{background:#ffffff19}
+.insight{display:grid;grid-template-columns:.94fr 1.06fr;gap:4%;align-items:start;padding:41px 0;border-block:1px solid var(--night)}
+h2{font-size:clamp(38px,4.4vw,65px);line-height:1.06}
+.insight h2{font-size:clamp(30px,3.3vw,45px);margin-top:13px;max-width:22ch}
+.insight p{font-size:clamp(18px,1.46vw,22px);line-height:1.6;align-self:center;max-width:56ch}
+.method{padding:90px 0}
+.steps{display:grid;gap:44px;grid-template-columns:repeat(3,1fr);margin:42px 0 0;padding:0;list-style:none}
+.steps li{padding-top:23px;border-top:1px solid var(--rule)}
+.number{color:var(--tone);display:flex;justify-content:space-between;align-items:center}
+.number svg{height:40px;width:74px}
+h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:25px 0 12px}
+.steps p,.usage p{font-size:17px;line-height:1.57;color:var(--slate);max-width:45ch}
+.usage{background:var(--night);border-radius:20px;padding:clamp(26px,5vw,70px);display:grid;grid-template-columns:.84fr 1.16fr;gap:50px}
+.usage h2{font-size:clamp(39px,3.9vw,56px);margin-bottom:17px}
+.usage a,.caption{color:var(--glow)}
+.usage a{display:inline-block;margin-top:23px;font-size:17px;font-weight:600}
+.usage p{color:#e3e7ef}
+.clip{min-width:0}
+.row{gap:18px;border-bottom:1px solid #ffffff42;padding-bottom:15px}
+.copy{min-height:44px;color:var(--night);background:var(--glow);padding:10px 15px;font-size:15px;font-weight:600}
+.copy:hover{background:#fff}
+code{font:18px/1.6 var(--mono);display:block;overflow-wrap:anywhere;margin-top:18px}
+footer{gap:22px;padding:38px 0;font-size:15px;color:var(--slate)}
+footer a{min-height:40px;display:inline-flex;align-items:center}
+.skip{position:fixed;top:12px;left:12px;transform:translateY(-160%);padding:16px;background:white;z-index:10}
+.skip:focus{transform:none}
+@media(max-width:1120px){h1{font-size:5.8vw}.instrument{padding:12px 14px 16px}.actions{gap:14px}.steps{gap:26px}.usage{gap:32px}.buttons button{font-size:15px}}
+@media(max-width:870px){
+header{min-height:75px}nav{gap:16px}.brand{font-size:21px;gap:7px}.logo{width:29px}
+.opening,.insight,.usage{grid-template-columns:1fr;gap:30px}
+.opening{padding-block:47px 38px}.intro,.instrument{width:100%;max-width:660px;margin-inline:auto}
+h1{font-size:clamp(55px,9.2vw,80px);margin:19px 0}.lead{max-width:57ch}.actions{margin-top:22px}
+.insight{padding-block:28px;gap:16px}.insight p{max-width:63ch}.insight h2{max-width:none}
+.method{padding:62px 0}.steps{gap:16px}.steps h3{font-size:21px}.steps p{font-size:16px}
+}
+@media(max-width:670px){
+header,main,footer{width:91%}header{min-height:68px}.nav-use{display:none}nav{gap:12px;font-size:14px}
+h1{font-size:clamp(37px,10.5vw,62px);letter-spacing:-.045em}
+.actions{gap:8px 16px}.pill{font-size:15px;min-height:48px;padding:10px 15px;gap:12px}.example{font-size:15px}
+.opening{padding-top:35px;gap:24px}.lead,.insight p{font-size:17px;line-height:1.48}
+.tag,.number,.toolbar,.caption{font-size:12px}.instrument{border-radius:15px;padding:8px 10px 11px}
+.toolbar{padding:0 4px 3px}.buttons button{font-size:14px;line-height:1.18}
+.plot svg{max-height:none}.steps{grid-template-columns:1fr;gap:24px;margin-top:27px}.steps li{padding-top:12px}.steps h3{font-size:23px;margin:8px 0 10px}.steps p{max-width:none;font-size:17px}.method{padding:46px 0}
+.usage{gap:27px;padding:25px 22px}.usage h2{font-size:35px}.usage code{font-size:16px}
+footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
+}
+@media(max-width:380px){.brand{font-size:18px}.logo{width:24px}nav{gap:6px}.actions .pill{width:100%}.example{padding:6px 2px}.caption{font-size:11px}.copy{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.buttons button[aria-pressed=true]{border:3px solid ButtonText}.plot{forced-color-adjust:none;background-color:var(--night)}}
+@media print{.actions,.copy,nav,#replay,.skip{display:none}.opening,.method,.usage,.insight{padding:2em 0;min-height:0}.dark{print-color-adjust:exact}.usage{padding-inline:1em}section,figure{break-inside:avoid}}
+
+@media(prefers-reduced-motion:no-preference){
+ .trace{stroke-dasharray:1;stroke-dashoffset:0;animation:trace 1.3s cubic-bezier(.2,.55,.28,1) both}
+ .packet{stroke-dasharray:2 58;animation:travel 1.9s linear 2}
+ .reveal{animation:enter .55s ease-out .58s both}
+ .alert{transform-box:fill-box;transform-origin:center;animation:beat .68s ease-in-out 1.45s 2}
+ .cursor{animation:tap 2.9s cubic-bezier(.4,0,.25,1) both}
+ .feedback{animation:feedback 2.9s both}
+ .moves{animation:move 2.9s cubic-bezier(.4,0,.25,1) both}
+}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes travel{to{stroke-dashoffset:-120}}
+@keyframes enter{from{opacity:.88;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes beat{50%{transform:scale(1.1)}}
+@keyframes tap{0%{transform:translate(20px,32px)}31%,45%{transform:translate(0,0)}37%{transform:translate(3px,3px)}}
+@keyframes feedback{0%,57%{opacity:0}74%,100%{opacity:1}}
+@keyframes move{0%,42%{transform:translateY(-51px)}67%,100%{transform:translateY(0)}}
+#example{scroll-margin-top:18px}
+#status{min-height:1.6em;margin-top:12px;color:var(--glow)}
+</style>
+<noscript><style>button,.actions,.buttons{display:none}.plot [hidden],.insight [hidden]{display:block!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#intro"><span lang="en">Skip to content</span><span lang="tr">İçeriğe geç</span></a>
+<header>
+<a class="brand" href="#top"><svg aria-hidden="true" class="logo" viewBox="0 0 32 32"><path d="M3 10l7-7 12 12 7-7M3 18l7-7 12 12 7-7M3 26l7-7 12 12 7-7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg>SealWeft</a>
+<nav>
+<a href="#use" class="nav-use"><span lang="en">Use the skill</span><span lang="tr">Beceriyi kullan</span></a>
+<button id="language" type="button" aria-label="Türkçe göster">TR</button>
+<a href="https://github.com/ufodia/sealweft">GitHub ↗</a>
+</nav>
+</header>
+<main>
+<section class="opening" id="intro">
+<div class="intro">
+<div class="tag"><span lang="en">File integrity</span><span lang="tr">Dosya bütünlüğü</span></div>
+<h1><span lang="en">Valid signature. <em>Wrong files?</em></span><span lang="tr">İmza geçerli. <em>Dosyalar doğru mu?</em></span></h1>
+<p class="lead"><span lang="en">SealWeft checks the signature on a receipt and the files that actually arrived. Try a sample delivery with equal file counts on both sides.</span><span lang="tr">SealWeft hem listenin imzasını hem de gelen dosyaları kontrol eder. İki tarafta da dosya sayısının aynı olduğu örnek teslimatı dene.</span></p>
+<div class="actions">
+<button class="pill" id="switch" type="button" aria-controls="example findings"><span class="swap"><span data-view="0"><span lang="en">Compare the files</span><span lang="tr">Dosyaları karşılaştır</span></span><span data-view="1" hidden><span lang="en">Reset example</span><span lang="tr">Örneği sıfırla</span></span></span><span class="icon" aria-hidden="true">→</span></button>
+<a class="example" href="#use"><span lang="en">Use the skill</span><span lang="tr">Beceriyi kullan</span></a>
+</div>
+</div>
+<figure class="instrument dark" id="example">
+<figcaption class="toolbar"><span><span lang="en">Illustrated example</span><span lang="tr">Görsel örnek</span></span>
+<button id="replay" type="button">
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8 8 0 1 1 1 7M4 3v7h7"/></svg>
+<span lang="en">Replay</span><span lang="tr">Tekrar oynat</span></button></figcaption>
+<div class="plot">
+<div data-view="0"><svg viewBox="0 0 560 410" aria-hidden="true">
+<g lang="en"><text x="45" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="start" class="mono" letter-spacing="1">RECEIPT</text>
+<text x="519" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="end" class="mono" letter-spacing="1">DELIVERY</text>
+<text x="43" y="128" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >notes.txt</text>
+<path d="M186 122H449" stroke="#b6ceca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5" class="packet"/>
+<rect x="260" y="101" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="128" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >···</text>
+<text x="475" y="131" fill="#b6ceca" font-size="27" font-weight="650" text-anchor="middle" class="" >?</text>
+<text x="43" y="222" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >brief.txt</text>
+<path d="M186 216H449" stroke="#b6ceca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5" class="packet"/>
+<rect x="260" y="195" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="222" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >···</text>
+<text x="475" y="225" fill="#b6ceca" font-size="27" font-weight="650" text-anchor="middle" class="" >?</text>
+<text x="43" y="316" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >summary.txt</text>
+<path d="M186 310H449" stroke="#b6ceca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5" class="packet"/>
+<rect x="260" y="289" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="316" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >···</text>
+<text x="475" y="319" fill="#b6ceca" font-size="27" font-weight="650" text-anchor="middle" class="" >?</text></g>
+<g lang="tr"><text x="45" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="start" class="mono" letter-spacing="1">LİSTE</text>
+<text x="519" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="end" class="mono" letter-spacing="1">TESLİMAT</text>
+<text x="43" y="128" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >notes.txt</text>
+<path d="M186 122H449" stroke="#b6ceca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5" class="packet"/>
+<rect x="260" y="101" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="128" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >···</text>
+<text x="475" y="131" fill="#b6ceca" font-size="27" font-weight="650" text-anchor="middle" class="" >?</text>
+<text x="43" y="222" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >brief.txt</text>
+<path d="M186 216H449" stroke="#b6ceca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5" class="packet"/>
+<rect x="260" y="195" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="222" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >···</text>
+<text x="475" y="225" fill="#b6ceca" font-size="27" font-weight="650" text-anchor="middle" class="" >?</text>
+<text x="43" y="316" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >summary.txt</text>
+<path d="M186 310H449" stroke="#b6ceca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5" class="packet"/>
+<rect x="260" y="289" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="316" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >···</text>
+<text x="475" y="319" fill="#b6ceca" font-size="27" font-weight="650" text-anchor="middle" class="" >?</text></g></svg></div>
+<div data-view="1" hidden><svg viewBox="0 0 560 410" aria-hidden="true">
+<g lang="en"><text x="45" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="start" class="mono" letter-spacing="1">FILES</text>
+<text x="519" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="end" class="mono" letter-spacing="1">DELIVERY</text>
+<text x="43" y="110" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >notes.txt</text>
+<path d="M186 104H449" stroke="#89edcb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 104H449" stroke="#89edcb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="83" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="110" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >MATCH</text>
+<g transform="translate(475 104)"><path d="M-16 -23H5L17 -11V22h-33Z M5 -23V-11H17 M-8 -2h17M-8 8h12" stroke="#89edcb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<g class="reveal"><circle cx="501" cy="120" r="13" fill="#8ee4bf" /><path d="M495 120l4 4 8-9" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<text x="43" y="184" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >brief.txt</text>
+<path d="M186 178H449" stroke="#ffdb8b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 178H449" stroke="#ffdb8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="157" width="115" height="43" rx="9" fill="#0c2225" stroke="#ffdb8b" />
+<text x="317" y="184" fill="#ffdb8b" font-size="16" font-weight="700" text-anchor="middle" class="mono" >CHANGED</text>
+<g transform="translate(475 178)"><path d="M-16 -23H5L17 -11V22h-33Z M5 -23V-11H17 M-8 -2h17M-8 8h12" stroke="#ffdb8b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<g class="reveal"><circle cx="501" cy="194" r="13" fill="#ff9b88" /><path d="M497 190l8 8m0-8-8 8" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<text x="43" y="258" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >summary.txt</text>
+<path d="M186 252H449" stroke="#ff9b88" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 252H449" stroke="#ff9b88" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="231" width="115" height="43" rx="9" fill="#0c2225" stroke="#ff9b88" />
+<text x="317" y="258" fill="#ff9b88" font-size="16" font-weight="700" text-anchor="middle" class="mono" >MISSING</text>
+<rect x="459" y="229" width="33" height="45" rx="4" fill="none" stroke="#ff9b88" stroke-dasharray="5 5" stroke-width="2"/>
+<g class="reveal"><circle cx="501" cy="268" r="13" fill="#ff9b88" /><path d="M497 264l8 8m0-8-8 8" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<text x="43" y="332" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >draft.txt</text>
+<path d="M186 326H449" stroke="#9dc7ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 326H449" stroke="#9dc7ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="305" width="115" height="43" rx="9" fill="#0c2225" stroke="#9dc7ff" />
+<text x="317" y="332" fill="#9dc7ff" font-size="16" font-weight="700" text-anchor="middle" class="mono" >EXTRA</text>
+<g transform="translate(475 326)"><path d="M-16 -23H5L17 -11V22h-33Z M5 -23V-11H17 M-8 -2h17M-8 8h12" stroke="#9dc7ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<g class="reveal"><circle cx="501" cy="342" r="13" fill="#ff9b88" /><path d="M497 338l8 8m0-8-8 8" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g></g>
+<g lang="tr"><text x="45" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="start" class="mono" letter-spacing="1">DOSYALAR</text>
+<text x="519" y="49" fill="#b6ceca" font-size="16" font-weight="650" text-anchor="end" class="mono" letter-spacing="1">TESLİMAT</text>
+<text x="43" y="110" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >notes.txt</text>
+<path d="M186 104H449" stroke="#89edcb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 104H449" stroke="#89edcb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="83" width="115" height="43" rx="9" fill="#0c2225" stroke="#89edcb" />
+<text x="317" y="110" fill="#89edcb" font-size="16" font-weight="700" text-anchor="middle" class="mono" >AYNI</text>
+<g transform="translate(475 104)"><path d="M-16 -23H5L17 -11V22h-33Z M5 -23V-11H17 M-8 -2h17M-8 8h12" stroke="#89edcb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<g class="reveal"><circle cx="501" cy="120" r="13" fill="#8ee4bf" /><path d="M495 120l4 4 8-9" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<text x="43" y="184" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >brief.txt</text>
+<path d="M186 178H449" stroke="#ffdb8b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 178H449" stroke="#ffdb8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="157" width="115" height="43" rx="9" fill="#0c2225" stroke="#ffdb8b" />
+<text x="317" y="184" fill="#ffdb8b" font-size="16" font-weight="700" text-anchor="middle" class="mono" >DEĞİŞTİ</text>
+<g transform="translate(475 178)"><path d="M-16 -23H5L17 -11V22h-33Z M5 -23V-11H17 M-8 -2h17M-8 8h12" stroke="#ffdb8b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<g class="reveal"><circle cx="501" cy="194" r="13" fill="#ff9b88" /><path d="M497 190l8 8m0-8-8 8" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<text x="43" y="258" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >summary.txt</text>
+<path d="M186 252H449" stroke="#ff9b88" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 252H449" stroke="#ff9b88" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="231" width="115" height="43" rx="9" fill="#0c2225" stroke="#ff9b88" />
+<text x="317" y="258" fill="#ff9b88" font-size="16" font-weight="700" text-anchor="middle" class="mono" >EKSİK</text>
+<rect x="459" y="229" width="33" height="45" rx="4" fill="none" stroke="#ff9b88" stroke-dasharray="5 5" stroke-width="2"/>
+<g class="reveal"><circle cx="501" cy="268" r="13" fill="#ff9b88" /><path d="M497 264l8 8m0-8-8 8" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<text x="43" y="332" fill="#fbfaf3" font-size="18" font-weight="450" text-anchor="start" class="mono" >draft.txt</text>
+<path d="M186 326H449" stroke="#9dc7ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".65"/><path d="M186 326H449" stroke="#9dc7ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="packet"/>
+<rect x="260" y="305" width="115" height="43" rx="9" fill="#0c2225" stroke="#9dc7ff" />
+<text x="317" y="332" fill="#9dc7ff" font-size="16" font-weight="700" text-anchor="middle" class="mono" >FAZLA</text>
+<g transform="translate(475 326)"><path d="M-16 -23H5L17 -11V22h-33Z M5 -23V-11H17 M-8 -2h17M-8 8h12" stroke="#9dc7ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g>
+<g class="reveal"><circle cx="501" cy="342" r="13" fill="#ff9b88" /><path d="M497 338l8 8m0-8-8 8" stroke="#0c2225" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></g></g></svg></div>
+</div>
+<div class="buttons">
+<button type="button" data-step="0" aria-pressed="true"><span lang="en">Receipt only</span><span lang="tr">Yalnızca liste</span></button>
+<button type="button" data-step="1" aria-pressed="false"><span lang="en">Comparison</span><span lang="tr">Karşılaştırma</span></button>
+</div>
+</figure>
+</section>
+<section id="findings" aria-live="polite" aria-atomic="true">
+<div class="insight" data-view="0"><div><div class="tag"><span lang="en">Receipt only</span><span lang="tr">Yalnızca liste</span></div><h2><span lang="en">The receipt is only half the check</span><span lang="tr">Liste işin yalnızca yarısı</span></h2></div><p><span lang="en">Assume the signing key matches the trusted fingerprint. Both folders have three files. Does that mean the delivery is complete?</span><span lang="tr">İmzalayan anahtarın güvenilen parmak iziyle eşleştiğini varsay. Her iki klasörde de üç dosya var. Teslimat tam mı?</span></p></div>
+<div class="insight" data-view="1" hidden><div><div class="tag"><span lang="en">Comparison</span><span lang="tr">Karşılaştırma</span></div><h2><span lang="en">One changed, one missing, one extra</span><span lang="tr">Bir değişiklik, bir eksik, bir fazla</span></h2></div><p><span lang="en">The brief changed from 120 to 125 without changing size. The summary is missing. A draft appeared. Keep the original until the delivery is reconciled.</span><span lang="tr">brief.txt içindeki 120 değeri 125 oldu, boyut aynı kaldı. summary.txt eksik ve draft.txt fazla. Farklar giderilene kadar orijinali sakla.</span></p></div>
+</section>
+<section class="method">
+<h2><span lang="en">How it works</span><span lang="tr">Nasıl çalışır?</span></h2>
+<ol class="steps"><li><div class="number">01<svg aria-hidden="true" viewBox="0 0 72 40"><path d="M4 20h18l10-12v24l11-12h25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="4" cy="20" r="3.6" fill="currentColor" /></svg></div><h3><span lang="en">Record the original</span><span lang="tr">Orijinali kaydet</span></h3><p><span lang="en">Create a receipt before transfer. Keep the expected digest separately in a trusted location.</span><span lang="tr">Taşımadan önce listeyi oluştur. Beklenen özeti ayrı ve güvenilir bir yerde sakla.</span></p></li><li><div class="number">02<svg aria-hidden="true" viewBox="0 0 72 40"><path d="M4 20h19l13-12h30M23 20l13 12h30" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="4" cy="20" r="3.6" fill="currentColor" /></svg></div><h3><span lang="en">Verify the reference</span><span lang="tr">Kaynağı doğrula</span></h3><p><span lang="en">Compare the exact receipt bytes or verify a supported signature against a trusted public fingerprint.</span><span lang="tr">Listenin baytlarını karşılaştır veya desteklenen imzayı güvenilir açık anahtar parmak iziyle doğrula.</span></p></li><li><div class="number">03<svg aria-hidden="true" viewBox="0 0 72 40"><path d="M4 20h28l9 10L64 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="4" cy="20" r="3.6" fill="currentColor" /></svg></div><h3><span lang="en">Compare the delivery</span><span lang="tr">Teslimatı karşılaştır</span></h3><p><span lang="en">Report all changes before accepting the copy. Real checks run locally with the CLI. This example reads no files.</span><span lang="tr">Kopyayı kabul etmeden tüm farkları raporla. Gerçek kontroller yerel komut satırında çalışır. Bu örnek dosya okumaz.</span></p></li></ol>
+</section>
+<section id="use" class="usage dark">
+<div>
+<h2><span lang="en">Use SealWeft</span><span lang="tr">SealWeft ile başla</span></h2>
+<p><span lang="en">Install the skill from the repository, then adapt this prompt to your own project.</span><span lang="tr">Beceriyi depodaki yönergelerle kur. Ardından bu isteği kendi projene uyarla.</span></p>
+<span lang="en"><a href="https://github.com/ufodia/sealweft#install-the-agent-skill">Installation guide ↗</a></span><span lang="tr"><a href="https://github.com/ufodia/sealweft/blob/main/README.tr.md#beceriyi-kur">Kurulum kılavuzu ↗</a></span>
+</div>
+<div class="clip">
+<div class="row"><span class="caption">Codex · <span lang="en">Prompt</span><span lang="tr">İstek</span></span><button type="button" class="copy" id="copy"><span lang="en">Copy prompt</span><span lang="tr">İsteği kopyala</span></button></div>
+<code tabindex="0" id="prompt"><span lang="en">$sealweft Compare the restored folder with my original receipt and independently saved digest. Summarize missing, added and changed files without disclosing filenames.</span><span lang="tr">$sealweft Geri yüklenen klasörü ilk liste ve ayrı kaydettiğim özetle karşılaştır. Dosya adlarını açıklamadan eksik, fazla ve değişmiş dosyaları özetle.</span></code>
+<p id="status" role="status"></p>
+</div>
+</section>
+</main>
+<footer><a lang="en" href="https://selimoglu.org/#skills">All Ufodia skills ↗</a><a lang="tr" href="https://selimoglu.org/tr/#skills">Tüm Ufodia becerileri ↗</a><a href="#top"><span lang="en">Back to top</span><span lang="tr">Başa dön</span> ↑</a></footer>
+<script>
+const page=document.documentElement
+const choose=id=>document.getElementById(id)
+const copy=choose('copy')
+let selected=0
+let timer
+function show(index,replay=false){
+  selected=index
+  document.querySelectorAll('[data-view]').forEach(node=>{
+    node.hidden=Number(node.dataset.view)!==selected
+  })
+  document.querySelectorAll('[data-step]').forEach(node=>{
+    node.setAttribute('aria-pressed',String(Number(node.dataset.step)===index))
+  })
+  if(replay){
+    const current=document.querySelector('.plot [data-view]:not([hidden])')
+    current.replaceWith(current.cloneNode(true))
+  }
+}
+document.querySelectorAll('[data-step]').forEach(node=>node.addEventListener('click',()=>show(Number(node.dataset.step))))
+choose('switch').addEventListener('click',()=>{
+  show(1-selected)
+  const panel=choose('example')
+  const bounds=panel.getBoundingClientRect()
+  if(bounds.bottom>innerHeight||bounds.top<0)panel.scrollIntoView({block:'start'})
+})
+choose('replay').addEventListener('click',()=>show(selected,true))
+function language(code){
+  page.lang=code
+  choose('replay').setAttribute('aria-label',code==='tr'?'Görsel anlatımı tekrarla':'Replay illustration')
+  choose('language').textContent=code==='tr'?'EN':'TR'
+  choose('language').setAttribute('aria-label',code==='tr'?'Switch to English':'Türkçe göster')
+  document.title=document.querySelector('h1 [lang='+code+']').innerText.replace(/\s+/g,' ')+' · '+document.querySelector('.brand').innerText.trim()
+  clearTimeout(timer)
+  choose('status').textContent=''
+}
+language(new URL(location.href).searchParams.get('lang')==='tr'?'tr':'en')
+choose('language').addEventListener('click',()=>{
+  const code=page.lang==='tr'?'en':'tr'
+  language(code)
+  const url=new URL(location.href)
+  if(code==='tr')url.searchParams.set('lang','tr')
+  else url.searchParams.delete('lang')
+  if(url.protocol!=='file:')history.replaceState(null,'',url)
+})
+copy.addEventListener('click',async()=>{
+  const code=choose('prompt').querySelector('[lang='+page.lang+']')
+  let msg
+  try{
+    await navigator.clipboard.writeText(code.textContent)
+    msg=page.lang==='tr'?'Kopyalandı.':'Copied.'
+  }catch{
+    const range=document.createRange()
+    range.selectNodeContents(code)
+    const selection=getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    msg=page.lang==='tr'?'Metin seçildi. Cihazındaki kopyalama komutunu kullan.':'Text selected. Use your device’s copy command.'
+  }
+  clearTimeout(timer)
+  choose('status').textContent=msg
+  timer=setTimeout(()=>choose('status').textContent='',6500)
+})
+show(0)
+
+</script>
+</body>
+</html>

@@ -1,16 +1,37 @@
-<img src="docs/cover.svg" width="100%" alt="SealWeft, aktarılan dosyalarda aynı kalanları, değişenleri, eksilenleri ve eklenenleri ayırır.">
+<p align="center">
+  <img src="docs/studio-tr.svg" width="100%" alt="SealWeft, örnek teslimatta bir eksik dosya, bir fazla dosya ve boyutu değişmeden içeriği değişen bir dosya bulur.">
+</p>
 
-[English](README.md) · [Araştırma ve plan](docs/research.md) · [Beceri talimatları](skills/sealweft/SKILL.md) · [Testler](https://github.com/ufodia/sealweft/actions/workflows/checks.yml) · [MIT](LICENSE)
+<p align="center">
+  <a href="https://ufodia.github.io/sealweft/?lang=tr">Görsel anlatım</a> ·
+  <a href="README.md">English</a> ·
+  <a href="#hemen-dene">Hemen dene</a> ·
+  <a href="#beceriyi-kur">Kurulum</a> ·
+  <a href="docs/research.md">Araştırma</a> ·
+  <a href="skills/sealweft/SKILL.md">Beceri talimatları</a> ·
+  <a href="https://github.com/ufodia/sealweft/actions/workflows/checks.yml">Testler</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
 
 # SealWeft
 
-**Göndericinin imzası geçerli olsa bile teslim edilen dosyalar eksik olabilir.** SealWeft imzalayan anahtarı, teslimat listesini ve eline ulaşan dosyaları ayrı ayrı kontrol eder. Yedekten dönen klasörü karşılaştırabilir, iki ZIP'in neden farklı göründüğünü araştırabilir ve doğruladığın tek bir alıcı için şifreli kopya oluşturabilirsin.
+**Listenin imzası geçerli. Peki doğru dosyalar mı geldi?**
 
-Codex ve Claude Code için taşınabilir bir beceri olarak veya doğrudan terminalde çalışır. Temel kontroller Python 3.11 ve üzerinin standart kütüphanesini kullanır. Dosyaları bir hizmete yüklemez.
+SealWeft, Codex ve Claude Code içinde veya doğrudan terminalde çalışır. Yedekten dönen klasörü karşılaştırabilir, indirdiğin dosyayı doğrulayabilir, iki ZIP arasındaki farkı inceleyebilir ve doğruladığın tek bir alıcı için şifreli kopya oluşturabilirsin.
 
-## İlk deneme
+Gönderici doğru listeyi imzalayıp yanlış dosyaları teslim etmiş olabilir. Örnekte **bir dosya eksik, biri fazla, birinin de boyutu aynı kaldığı hâlde içeriği değişmiş**. Üç fark da açıklığa kavuşana kadar asıl kopyayı koru.
 
-Depoyu indirip örnek verilerle çalıştır. Sisteminde Python komutu `python3` ise aşağıdaki `python` yerine onu kullan.
+```text
+$sealweft examples/received klasörünü examples/receipt.json ile karşılaştır.
+Dosya adlarını gizleyerek farkları say. Listenin kaynağını bağımsız olarak
+doğrulayacak bir kanıtımız var mı?
+```
+
+Depoyu indirdikten sonra [site/index.html](site/index.html) dosyasını tarayıcında açarak örneği yerel olarak inceleyebilirsin.
+
+## Hemen dene
+
+Temel kontroller Python 3.11 ve üzerinin standart kütüphanesini kullanır. Dosyaları herhangi bir hizmete yüklemez. Depoyu indirip örneği çalıştır. Sisteminde Python komutu `python3` ise aşağıdaki `python` yerine onu kullan.
 
 ```sh
 git clone https://github.com/ufodia/sealweft.git
