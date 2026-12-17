@@ -1,6 +1,6 @@
 ---
 name: sealweft
-description: "Verify downloads, restores and whole file sets against SHA-256, SHA-512, GNU SHA256SUMS or SHA512SUMS lists and signed inventories. Diagnose repacked ZIPs and encrypt one file to a pinned hybrid age recipient. Use for checksum drift, missing files, OpenSSH Ed25519 detached signatures, dosya bütünlüğü, yedek doğrulama, sağlama toplamı, imza kontrolü or alıcıya dosya şifreleme. Separate content matches from signer and recovery evidence."
+description: "Verify downloads, restores and whole file sets against SHA-256, SHA-512, GNU SHA256SUMS or SHA512SUMS lists and signed inventories. Check ZIP contents without extraction, diagnose repacked ZIPs and encrypt one file to a pinned hybrid age recipient. Use for checksum drift, missing files, OpenSSH Ed25519 detached signatures, dosya bütünlüğü, yedek doğrulama, sağlama toplamı, imza kontrolü or alıcıya dosya şifreleme. Separate content matches from signer and recovery evidence."
 ---
 
 # SealWeft
@@ -25,10 +25,11 @@ Start with the decision the user needs. Find the specific local input, expected 
 | Did the sender deliver every listed file and nothing extra? | `verify COPY --sums LIST` | Use a complete list kept outside the copy. Report missing, extra and changed files. Empty directories are outside this check. |
 | Prepare a transfer | `manifest FOLDER --out RECEIPT` | New output. Retain `manifest_sha256` separately before transfer. |
 | Did my restore or copy change? | `verify COPY --manifest RECEIPT` | Compare the entire tree. Report missing, extra, changed files and directory changes separately. |
+| Does one ZIP contain exactly the listed files? | `verify-zip COPY.zip --sums LIST` | Use an external list naming the files inside. Compare without extraction. Report the archive itself as unverified unless checked separately. |
 | Did two ZIP downloads change internally? | `zip-compare OLD.zip NEW.zip` | Compare archive and payload results separately. Never waive a failed archive check. |
 | Encrypt for one recipient | Follow [encryption](references/encryption.md) first | Pinned hybrid age public recipient, fresh destination, user-controlled recovery. |
 
-For either list workflow choose `--sums` for SHA256SUMS or `--sums512` for SHA512SUMS. When only a subset of a release was requested, check each intended entry individually. Use folder verification only when the list defines the complete delivery.
+For any list choose `--sums` for SHA256SUMS or `--sums512` for SHA512SUMS. A row for the ZIP itself goes to `check` with `--entry`. Only use `verify` or `verify-zip` for a complete file list. Never use a member match to override an archive mismatch.
 
 For lists and receipts, `--pin HEX` always means a trusted SHA-256 of the exact metadata bytes. For signed metadata, follow [verification](references/verification.md) and supply `--signature SIG --public-key PUB --fingerprint SHA256:…` together. Both checks can be required. Never silently downgrade a requested signature check, substitute a new key or retry with a shorter reference.
 

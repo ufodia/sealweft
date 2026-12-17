@@ -193,13 +193,13 @@ def select_sum(data: bytes, entry: str, algorithm: str = "sha256") -> str:
     return sums[entry]
 
 
-def compare_sums(root: Path, data: bytes, algorithm: str, details: bool) -> dict:
-    """Require a single portable file tree before measuring the caller-selected directory."""
+def portable_sums(data: bytes, algorithm: str) -> dict[str, str]:
+    """Validate the entire reference before reading the directory or ZIP."""
     expected = _sums(data, algorithm)
     seen, directories = set(), set()
     for name in expected:
         if unicodedata.normalize("NFC", name) != name:
-            raise Problem("sums_name", "Use NFC relative paths in a whole-folder checksum list.")
+            raise Problem("sums_name", "Use NFC relative paths in a complete checksum list.")
         register(name, seen)
         parent = name.rpartition("/")[0]
         while parent and parent not in directories:
@@ -208,7 +208,16 @@ def compare_sums(root: Path, data: bytes, algorithm: str, details: bool) -> dict
             directories.add(parent)
             parent = parent.rpartition("/")[0]
 
-    _, files = _scan(root, algorithm)
+    return expected
+
+
+def report_sums(expected: dict[str, str], files: list[dict], algorithm: str, details: bool) -> dict:
     observed = {row["path"]: row[algorithm] for row in files}
     return dict(algorithm=algorithm, coverage="files_only", files=len(files),
                 listed_files=len(expected), **_report(_file_groups(expected, observed), details))
+
+
+def compare_sums(root: Path, data: bytes, algorithm: str, details: bool) -> dict:
+    expected = portable_sums(data, algorithm)
+    _, files = _scan(root, algorithm)
+    return report_sums(expected, files, algorithm, details)

@@ -64,6 +64,11 @@ def arguments(argv):
     sub.add_argument("--details", action="store_true", help="include up to 20 relative names per change type")
     reference(sub)
 
+    sub = command("verify-zip", "Check all regular ZIP members against a separate list without extracting.", "archive")
+    lists(sub.add_mutually_exclusive_group(required=True))
+    sub.add_argument("--details", action="store_true", help="include up to 20 relative names per change type")
+    reference(sub)
+
     sub = command("zip-compare", "Compare two ZIPs and diagnose payload drift without extracting.", "left")
     sub.add_argument("right", type=Path)
     sub.add_argument("--details", action="store_true", help="include up to 20 relative names per change type")
@@ -163,6 +168,20 @@ def verify(args):
                         **tree.compare(wanted, actual, args.details)))
 
 
+def verify_zip(args):
+    from sw_zip import inventory
+    algorithm, data, trust = read_list(args)
+    expected = tree.portable_sums(data, algorithm)
+    archive_sha256, payload = inventory(args.archive, algorithm)
+    comparison = tree.report_sums(expected, payload["files"], algorithm, args.details)
+    status, result = verdict(dict(trust, **comparison))
+    result.update(verification_target="zip_members", archive_sha256=archive_sha256, archive_integrity="unverified",
+                  scope="Integrity covers regular ZIP member paths and bytes only. Check the archive digest separately.")
+    if status == 1:
+        result["next_step"] = "Keep the archive and reference. Review the member differences."
+    return status, result
+
+
 def demo():
     with TemporaryDirectory(prefix="sealweft-demo-") as folder:
         temp = Path(folder).resolve()
@@ -193,6 +212,8 @@ def run(args):
             return check(args)
         case "verify":
             return verify(args)
+        case "verify-zip":
+            return verify_zip(args)
         case "manifest":
             return 0, manifest(args.root, args.out)
         case "zip-compare":
@@ -241,7 +262,8 @@ def main(argv):
     if "--json" in argv:
         print(json.dumps(result, ensure_ascii=True, sort_keys=True))
     else:
-        print("SealWeft | " + result["outcome"].upper())
+        label = "ZIP MEMBERS | " if result.get("verification_target") == "zip_members" else ""
+        print("SealWeft | " + label + result["outcome"].upper())
         for key, value in result.items():
             if key not in {"exit", "outcome"}:
                 shown = value if isinstance(value, str) else json.dumps(value, ensure_ascii=True)

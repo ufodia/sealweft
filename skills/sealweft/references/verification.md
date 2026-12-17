@@ -20,6 +20,19 @@ sw verify delivery --sums512 SHA512SUMS --signature SHA512SUMS.sig --public-key 
 
 The selected algorithm applies to the file rows. The optional metadata pin remains SHA-256 for either list. SealWeft compares the scanned paths in both directions. A matching first entry cannot clear a missing sibling. `coverage=files_only` excludes empty directories. For a single download from a multi-platform release use `sw check package.bin --sums512 SHA512SUMS --entry dist/package.bin` with the required reference options.
 
+## One ZIP and a separate list
+
+Read the scope of the list first. If the sender names the archive itself, check that row. If the sender lists every file **inside** the archive, verify the members directly. These examples use two different lists and independent pins.
+
+```text
+sw check delivery.zip --sums downloads.sha256 --entry delivery.zip --pin DOWNLOAD_LIST_SHA256
+sw verify-zip delivery.zip --sums512 members.sha512 --pin MEMBER_LIST_SHA256
+```
+
+The second command checks the pin and any requested signature before opening the ZIP. It streams the files without extracting them. Keep all directory prefixes in the reference, including a wrapping folder. A list inside the ZIP counts as a file too. A signed list authenticates only that list.
+
+Report the member counts and trust source. Even on exit 0, `verification_target=zip_members` and `archive_integrity=unverified`. If archive verification was requested, report the first result separately and retain any mismatch. A match without a pin or verified signature returns 3. See [ZIP limits](limits.md#zip-checks).
+
 ## Folder handoff
 
 - While the source is still trusted and stationary, run `sw manifest original --out before.json`. Keep the receipt private. Record `manifest_sha256` in a trusted separate record tied to this transfer and date. Creating a receipt after losing the source cannot establish its historical contents.

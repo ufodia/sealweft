@@ -80,7 +80,8 @@ Use `python -I -B skills/sealweft/scripts/sealweft.py --json` followed by one of
 |---|---|---|
 | What did I download? | `hash FILE` or `check FILE --sha256 HEX` | A local measurement alone gives no publisher identity. Direct SHA-512 is also supported. |
 | Does this file match a release list? | `check FILE --sums LIST --entry NAME --pin HEX` | The pin covers the **list**. The selected row covers the file. |
-| Did the complete file set arrive? | `verify COPY --sums LIST --pin HEX` | Keep the list outside the copy. Use `--sums512` for SHA512SUMS in either list workflow. Empty directories are outside list coverage. |
+| Did the complete file set arrive? | `verify COPY --sums LIST --pin HEX` | Keep the list outside the copy. Use `--sums512` for SHA512SUMS. Empty directories are outside list coverage. |
+| Does one ZIP contain the expected files? | `verify-zip delivery.zip --sums512 members.sha512 --pin HEX` | Checks every file against a [separate list](skills/sealweft/references/verification.md#one-zip-and-a-separate-list) without extraction. Verify the ZIP's own digest separately. |
 | Can I compare this folder after transfer? | `manifest SOURCE --out before.json` | Store the returned manifest digest separately. Keep the receipt outside both trees. |
 | Is my restored copy complete? | `verify RESTORE --manifest before.json --pin HEX` | Includes extra files and empty directories. Relative names require `--details`. |
 | Were two ZIPs packaged differently? | `zip-compare OLD.zip NEW.zip` | A payload match cannot clear an archive mismatch. No extraction. |

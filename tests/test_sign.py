@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "sealweft" / "scripts"))
 from sw_io import Problem, resolve_tool
@@ -152,6 +153,37 @@ class OpenSSHChecks(unittest.TestCase):
         (folder / "a").unlink()
         folder.rmdir()
         listing.write_bytes(self.data.replace(b"\r\n", b"\n"))
+        self.assertEqual(invoke(1)["code"], "signature_rejected")
+
+    def test_signed_zip_file_list_covers_members_and_precedes_zip_access(self):
+        archive = self.root / "sample.zip"
+        self.data = hashlib.sha512(b"v1").hexdigest().encode() + b"  reports/notes\r\n"
+        self.sign()
+        listing = self.root / "manifest"
+        cli = Path(sw_sign.__file__).with_name("sealweft.py")
+        args = [sys.executable, "-I", "-B", cli, "--json", "verify-zip", archive,
+                "--sums512", listing, "--signature", self.sig,
+                "--public-key", self.public, "--fingerprint", self.pin]
+
+        def invoke(status):
+            run = subprocess.run(args, capture_output=True, timeout=20)
+            self.assertEqual(run.returncode, status, run.stdout)
+            return json.loads(run.stdout)
+
+        with ZipFile(archive, "w") as z:
+            z.writestr("reports/notes", b"v1")
+        matched = invoke(0)
+        self.assertEqual((matched["anchor"], matched["archive_integrity"]), ("signature", "unverified"))
+        self.assertEqual(matched["signer"], self.pin)
+        args.extend(["--pin", hashlib.sha256(self.data).hexdigest()])
+        with ZipFile(archive, "w") as z:
+            z.writestr("reports/notes", b"v2")
+        mismatch = invoke(1)
+        self.assertEqual((mismatch["authenticity"], mismatch["anchor"]), ("pinned_key", "signature_and_digest"))
+        self.assertEqual((mismatch["integrity"], mismatch["counts"]["changed"]), ("mismatch", 1))
+        archive.unlink()
+        listing.write_bytes(self.data.replace(b"\r\n", b"\n"))
+        args[-1] = hashlib.sha256(listing.read_bytes()).hexdigest()
         self.assertEqual(invoke(1)["code"], "signature_rejected")
 
     def test_other_key_signature_rejected_even_with_matching_provided_pin(self):

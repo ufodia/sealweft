@@ -1,7 +1,7 @@
-"""Compare two bounded ZIP32 deliveries without extracting any archive path."""
+"""Measure or compare bounded ZIP32 deliveries without extracting any archive path."""
 from __future__ import annotations
 
-from hashlib import file_digest, sha256
+from hashlib import file_digest, sha256, sha512
 from io import BytesIO
 from pathlib import Path
 import stat
@@ -110,9 +110,9 @@ def directory(src: BinaryIO) -> tuple[int, list[Member]]:
     return start, sorted(members, key=lambda m: m.offset)
 
 
-def payload_digest(src: BinaryIO, item: Member) -> str:
+def payload_digest(src: BinaryIO, item: Member, algorithm: str = "sha256") -> str:
     """Count the actual stream, including bytes past an incorrect size declaration."""
-    digest = sha256()
+    digest = {"sha256": sha256, "sha512": sha512}[algorithm]()
     decoder = zlib.decompressobj(-15) if item.method else None
     remaining, size, crc = item.packed, 0, 0
     while remaining:
@@ -130,7 +130,7 @@ def payload_digest(src: BinaryIO, item: Member) -> str:
     return digest.hexdigest()
 
 
-def inventory(path: Path) -> tuple[str, dict]:
+def _inventory(path: Path, algorithm: str) -> tuple[str, dict]:
     with open_stable(path) as src:
         start, members = directory(src)
         files = []
@@ -144,25 +144,30 @@ def inventory(path: Path) -> tuple[str, dict]:
             require(src.tell() + item.packed <= start)
             expected = (item.crc, item.packed, item.size)
             require((crc, packed, size) == expected or (flags & 8 and (crc, packed, size) == (0, 0, 0)))
-            digest = payload_digest(src, item)
+            digest = payload_digest(src, item, algorithm)
             if flags & 8:
                 head = src.read(4)
                 descriptor = src.read(12) if head == b"PK\x07\x08" else head + src.read(8)
                 require(struct.unpack("<III", descriptor) == expected)
             if not item.name.endswith(b"/"):
-                files.append({"path": item.path, "bytes": item.size, "sha256": digest})
+                files.append({"path": item.path, "bytes": item.size, algorithm: digest})
         require(src.tell() == start)
         src.seek(0)
         return file_digest(src, "sha256").hexdigest(), {"files": files, "directories": []}
 
 
-def compare_archives(left: Path, right: Path, details: bool) -> dict:
-    """Raw hashes decide integrity. File paths and digests explain a repack."""
+def inventory(path: Path, algorithm: str = "sha256") -> tuple[str, dict]:
+    """Measure the archive in SHA-256 and its members in the requested algorithm."""
     try:
-        a, before = inventory(left)
-        b, after = inventory(right)
+        return _inventory(path, algorithm)
     except (UnicodeError, struct.error, zlib.error):
         raise Problem("invalid_zip", "The ZIP data or filename encoding is invalid.") from None
+
+
+def compare_archives(left: Path, right: Path, details: bool) -> dict:
+    """Raw hashes decide integrity. File paths and digests explain a repack."""
+    a, before = inventory(left)
+    b, after = inventory(right)
     result = compare(before, after, details)
     result["payload"] = result["integrity"]
     result.update(left_sha256=a, right_sha256=b, integrity="match" if a == b else "mismatch")

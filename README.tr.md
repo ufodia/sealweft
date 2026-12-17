@@ -101,7 +101,8 @@ python -I -B skills/sealweft/scripts/sealweft.py --json verify kopya --manifest 
 |---|---|
 | Tek dosyanın özetini karşılaştır | `check DOSYA --sha256 OZET` veya `--sha512 OZET` |
 | Yayımlanmış listede doğru satırı ara | `check DOSYA --sums SHA256SUMS --entry TAM_AD --pin LISTE_OZETI` |
-| Tam teslimatı listeyle karşılaştır | `verify KOPYA --sums SHA256SUMS --pin LISTE_OZETI`. Listeyi klasörün dışında tut. Her iki komutta SHA512SUMS için `--sums512` seç. Boş klasörler bu listelerde yer almaz. |
+| Tam teslimatı listeyle karşılaştır | `verify KOPYA --sums SHA256SUMS --pin LISTE_OZETI`. Listeyi klasörün dışında tut. SHA512SUMS için `--sums512` seç. Boş klasörler bu listelerde yer almaz. |
+| Tek ZIP'in içeriğini diske çıkarmadan denetle | `verify-zip teslimat.zip --sums512 dosyalar.sha512 --pin LISTE_OZETI`. [Ayrı listedeki dosyalar](skills/sealweft/references/verification.md#one-zip-and-a-separate-list) eşleşse bile ZIP'in kendi özetini ayrıca doğrula. |
 | İmzalayanı doğrula | Liste veya klasör kontrolüne `--signature IMZA --public-key ANAHTAR.pub --fingerprint SHA256:…` ekle. |
 | ZIP farkını incele | `zip-compare eski.zip yeni.zip`. Aynı içerik, farklı arşiv özetini geçerli kılmaz. |
 | Şifreli kopya oluştur | `encrypt DOSYA --recipient-file alici.txt --pin ALICI_OZETI --out kopya.age` |

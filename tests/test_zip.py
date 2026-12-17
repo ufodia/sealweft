@@ -1,5 +1,5 @@
 """Synthetic ZIP diagnostics. Fixtures are made in memory and never extracted."""
-from hashlib import sha256, shake_256
+from hashlib import sha256, sha512, shake_256
 from io import BytesIO
 import json
 from pathlib import Path
@@ -149,3 +149,89 @@ class ZipChecks(unittest.TestCase):
                 self.compare(data)
             self.assertEqual(caught.exception.code, "zip_limit")
             digest.assert_not_called()
+
+
+class ZipLists(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(prefix="sealweft-zip-list-")
+        self.addCleanup(folder.cleanup)
+        self.base = Path(folder.name).resolve()
+        self.bundle = self.base / "transfer.zip"
+        self.sums = self.base / "checksums"
+
+    def invoke(self, status, *args):
+        run = subprocess.run(
+            [sys.executable, "-I", "-B", SCRIPTS / "sealweft.py", "--json",
+             "verify-zip", self.bundle, *args],
+            cwd=self.base, capture_output=True, timeout=20,
+        )
+        self.assertEqual(run.returncode, status, (run.stdout, run.stderr))
+        self.assertEqual(run.stderr, b"")
+        result = json.loads(run.stdout)
+        self.assertEqual(result["exit"], status)
+        return result
+
+    def test_pinned_members_survive_repacking_without_verifying_archive_bytes(self):
+        body = shake_256(b"fixture").digest(sw_zip.BLOCK + 89)
+        entries = [("docs/Özet 1.bin", body), ("empty/", b""), ("notes.txt", b"")]
+        for flag, digest in (("--sums", sha256), ("--sums512", sha512)):
+            listing = (f"{digest(b'').hexdigest()}  notes.txt\r\n"
+                       f"{digest(body).hexdigest().upper()} *docs/Özet 1.bin\r\n").encode()
+            self.sums.write_bytes(listing)
+            pin = sha256(listing).hexdigest()
+            measured = set()
+            for method in (ZIP_STORED, ZIP_DEFLATED):
+                with self.subTest(flag=flag, method=method):
+                    data = archive(entries, method, stream=True)
+                    self.bundle.write_bytes(data)
+                    result = self.invoke(0, flag, self.sums, "--pin", pin)
+                    self.assertEqual(result["archive_sha256"], sha256(data).hexdigest())
+                    measured.add(result["archive_sha256"])
+                    self.assertEqual(result["archive_integrity"], "unverified")
+                    self.assertEqual(result["verification_target"], "zip_members")
+                    self.assertEqual(result["reference_sha256"], pin)
+                    self.assertEqual((result["algorithm"], result["coverage"]), (digest().name, "files_only"))
+                    self.assertEqual((result["files"], result["listed_files"]), (2, 2))
+                    self.assertEqual((result["outcome"], result["integrity"]), ("verified", "match"))
+                    self.assertEqual(set(self.base.iterdir()), {self.bundle, self.sums})
+            self.assertEqual(len(measured), 2)
+            self.assertEqual(self.invoke(3, flag, self.sums)["outcome"], "unanchored")
+
+    def test_exact_paths_extra_member_and_same_length_edit(self):
+        self.bundle.write_bytes(archive([("same", b"OK"), ("header", b"NEW"), ("nested/item", b"A")]))
+        listing = b"".join(sha256(data).hexdigest().encode() + b"  " + name + b"\n"
+                           for name, data in [(b"same", b"OK"), (b"header", b"OLD"), (b"item", b"A")])
+        self.sums.write_bytes(listing)
+        args = ["--sums", self.sums]
+        for opts in ([], ["--pin", sha256(listing).hexdigest()]):
+            result = self.invoke(1, *args, *opts)
+            self.assertEqual(result["counts"], {"missing": 1, "added": 1, "changed": 1})
+            self.assertNotIn("details", result)
+            for name in ("header", "item", "nested", "transfer.zip"):
+                self.assertNotIn(name, json.dumps(result))
+        self.assertEqual(self.invoke(1, *args, "--details")["details"],
+                         {"missing": ["item"], "added": ["nested/item"], "changed": ["header"]})
+
+    def test_bad_reference_stops_before_missing_zip(self):
+        first = sha256(b"x").hexdigest().encode() + b"  first\n"
+        self.sums.write_bytes(first)
+        args = ["--sums", self.sums]
+        self.assertEqual(self.invoke(1, *args, "--pin", "0" * 64)["code"], "reference_mismatch")
+        self.assertEqual(self.invoke(2, *args, "--sums512", self.sums)["code"], "arguments")
+        self.assertEqual(self.invoke(2, *args, "--signature", self.sums)["code"], "signature_options")
+        self.assertEqual(self.invoke(2, "--sums512", self.sums)["code"], "invalid_sums")
+        self.sums.write_bytes(first + first.replace(b"first", b"FIRST/child"))
+        self.assertEqual(self.invoke(2, *args)["code"], "ambiguous_name")
+
+    def test_zip_limits_and_invalid_members_still_block_comparison(self):
+        self.sums.write_bytes(sha512(b"A").hexdigest().encode() + b"  first\n")
+        for data, code in [
+            (b"PK\x05\x06", "invalid_zip"),
+            (archive([("first", b"A"), ("../other", b"x")]), "unsupported_name"),
+            (archive([("first", b"A"), ("large", bytes(100_000))], ZIP_DEFLATED), "zip_limit"),
+        ]:
+            with self.subTest(code=code):
+                self.bundle.write_bytes(data)
+                result = self.invoke(2, "--sums512", self.sums)
+                self.assertEqual(result["code"], code)
+                self.assertNotIn("integrity", result)

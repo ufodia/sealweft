@@ -17,8 +17,11 @@ The signature and encryption adapters need permission to create and remove priva
 - Folder checks require portable NFC list paths. The tree limits above also count implicit parent directories. A file cannot double as a parent. An exact single-entry check makes no statement about other files in the folder.
 - Public OpenSSH key and detached signature files are each limited to 16 KiB. The public age recipient file is limited to 4 KiB.
 
-## ZIP comparison
+## ZIP checks
 
 For each archive use a single-volume ZIP32 of at most 128 MiB with up to 10,000 entries, 4 MiB of central directory data, 512 MiB total inflated data and a maximum 200-fold expansion per file. Stored and deflated regular files are supported. Use portable ASCII or UTF-8 names. No extraction, encrypted members, links or nested unpacking. Unsupported or ambiguous inputs stop the check.
 
-`integrity` compares the raw archive digests. `payload` compares NFC relative paths and file bytes, including any top-level directory prefix. Explicit directory records, timestamps, permissions, member order and compression choices are outside payload equality. Payload equality cannot establish equivalence for deployment or execution.
+Both commands compare NFC relative paths and regular file bytes, including any top-level directory prefix. Explicit directory records, timestamps, permissions, member order and compression choices are outside payload equality. Payload equality cannot establish equivalence for deployment or execution.
+
+- `zip-compare` compares two raw archive digests in `integrity` and reports the file comparison in `payload`.
+- `verify-zip` compares the files to a separate list in `integrity`. Its `archive_sha256` is a measurement only. The list cannot attest to the exact archive bytes.
