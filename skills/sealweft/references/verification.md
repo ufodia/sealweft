@@ -9,6 +9,17 @@ Use `sw` below as shorthand for `python -I -B "<skill>/scripts/sealweft.py" --js
 3. If the publisher requires a signature, identify its actual format first. OpenPGP, Minisign, Sigstore, Authenticode and SSH signatures in other namespaces require their native workflows. Do not reinterpret any of those as a SealWeft signature.
 4. If a ZIP's checksum differs and a known earlier copy exists, `sw zip-compare old.zip new.zip` can explain whether file paths and bytes also changed. An equal payload is consistent with repacking. It does not identify the cause. Keep the archive mismatch open until a new independently trusted reference is available.
 
+## One file from a receipt
+
+Use this when someone recovered just one file or renamed a copy. Confirm which original file they intended. Supply the local file separately from the exact, case-sensitive relative path in the original SealWeft receipt. Use forward slashes. A directory or absent row cannot verify a file.
+
+```text
+sw check recovered.txt --manifest before.json --entry docs/notes.txt --pin RECEIPT_SHA256
+sw check recovered.txt --manifest before.json --entry docs/notes.txt --signature before.sig --public-key signer.pub --fingerprint SHA256:TRUSTED_VALUE
+```
+
+The pin and signature, when supplied, cover the complete receipt. The selected path is a lookup key only. The comparison covers the local file's byte count and SHA-256. Report `verification_target=manifest_entry` as a single-file result. With no independent reference a match exits 3. To establish completeness, use `verify FOLDER --manifest before.json` with the required trust options.
+
 ## Complete file list
 
 Use this check when the sender meant to deliver precisely the files on the list. Keep metadata and signatures beside the delivery directory. A list or signature stored inside that directory is itself an extra file unless explicitly listed. Never exclude an unexpected file silently.

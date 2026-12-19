@@ -155,6 +155,34 @@ class OpenSSHChecks(unittest.TestCase):
         listing.write_bytes(self.data.replace(b"\r\n", b"\n"))
         self.assertEqual(invoke(1)["code"], "signature_rejected")
 
+    def test_signed_single_receipt_entry_authenticates_the_entire_reference(self):
+        restored = self.root / "restored"
+        restored.write_bytes(b"notes")
+        row = {"path": "docs/notes", "bytes": 5, "sha256": hashlib.sha256(b"notes").hexdigest()}
+        self.data = json.dumps({"format": "sealweft/v1", "directories": ["docs"],
+                                "files": [row, dict(row, path="other")]}).encode()
+        self.sign()
+        listing = self.root / "manifest"
+        cli = Path(sw_sign.__file__).with_name("sealweft.py")
+        args = [sys.executable, "-I", "-B", cli, "--json", "check", restored, "--manifest", listing,
+                "--entry", "docs/notes", "--signature", self.sig, "--public-key", self.public,
+                "--fingerprint", self.pin]
+
+        def invoke(status):
+            run = subprocess.run(args, capture_output=True, timeout=20)
+            self.assertEqual(run.returncode, status, run.stdout)
+            return json.loads(run.stdout)
+
+        matched = invoke(0)
+        self.assertEqual((matched["verification_target"], matched["authenticity"]), ("manifest_entry", "pinned_key"))
+        self.assertEqual(matched["anchor"], "signature")
+        args.extend(["--pin", hashlib.sha256(self.data).hexdigest()])
+        self.assertEqual(invoke(0)["anchor"], "signature_and_digest")
+        restored.unlink()
+        listing.write_bytes(self.data.replace(b"other", b"changed"))
+        args[-1] = hashlib.sha256(listing.read_bytes()).hexdigest()
+        self.assertEqual(invoke(1)["code"], "signature_rejected")
+
     def test_signed_zip_file_list_covers_members_and_precedes_zip_access(self):
         archive = self.root / "sample.zip"
         self.data = hashlib.sha512(b"v1").hexdigest().encode() + b"  reports/notes\r\n"

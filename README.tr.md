@@ -55,6 +55,14 @@ python -I -B skills/sealweft/scripts/sealweft.py --json verify examples/received
 | `draft.txt` | Fazladan gelmiş. |
 | `notes.txt` | İçerik aynı. |
 
+**Yalnızca notları kurtardıysan** yerel kopyayı ilk envanterdeki kaydıyla karşılaştır. Yukarıdaki klasör denetimi **1** ile sonuçlanırken bu komut **0** ile çıkar. Yerel dosyanın adı değişse bile `--entry` için ilk envanterde yazılı göreli yolu kullan.
+
+```sh
+python -I -B skills/sealweft/scripts/sealweft.py --json check examples/received/notes.txt --manifest examples/receipt.json --entry notes.txt --pin 683034e615ecc165323c656b36f6a63b2db6a7876bf167c696f50e492177cbb1
+```
+
+`--pin` envanterin tamamını kapsar. [Tek dosya denetimi](skills/sealweft/references/verification.md#one-file-from-a-receipt) yalnızca seçtiğin dosyanın boyutunu ve SHA-256 özetini karşılaştırır. Klasörün kalanını ayrıca doğrula.
+
 Aynı komutta `examples/received` yerine `examples/original` yazınca sonuç 0 olur. Orijinal klasörü `--pin` ve değerini çıkartarak kontrol ettiğinde ise 3 alırsın. Dosyalar listeyle tutarlıdır ancak listenin kaynağı bağımsız olarak doğrulanmamıştır. Buradaki özet yalnızca örnek içindir.
 
 Aynı teslimatı [standart bir SHA512SUMS listesiyle](examples/SHA512SUMS) de denetleyebilirsin. Üç fark aynı kalır. Dosya satırlarında SHA-512 kullanılır. `--pin` ise her zaman listenin tamamının SHA-256 özetidir.

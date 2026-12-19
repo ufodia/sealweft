@@ -158,6 +158,18 @@ def compare(old: dict, new: dict, details: bool) -> dict:
     return _report(groups, details)
 
 
+def compare_entry(path: Path, manifest: dict, entry: str) -> dict:
+    """Select from the validated receipt by exact key. Open only the caller's file."""
+    row = next((item for item in manifest["files"] if item["path"] == entry), None)
+    if row is None:
+        raise Problem("entry_missing", "Select an exact relative file path from the receipt.")
+    with open_stable(path) as stream:
+        size = os.fstat(stream.fileno()).st_size
+        observed = file_digest(stream, "sha256").hexdigest()
+    matches = size == row["bytes"] and observed == row["sha256"]
+    return {"algorithm": "sha256", "observed": observed, "integrity": "match" if matches else "mismatch"}
+
+
 def _sums(data: bytes, algorithm: str) -> dict[str, str]:
     """Read strict GNU lists. Names are comparison keys, never filesystem targets."""
     width = {"sha256": 64, "sha512": 128}[algorithm]

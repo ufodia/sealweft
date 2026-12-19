@@ -22,6 +22,7 @@ Start with the decision the user needs. Find the specific local input, expected 
 | Measure a local file | `hash FILE` | Report a measurement only. |
 | Does a file match an expected digest? | `check FILE --sha256 HEX` or `check FILE --sha512 HEX` | Full independent value, 64 or 128 hex digits. |
 | Does a download match a published list? | `check FILE --sums LIST --entry EXACT_NAME` | Exact relative entry, plus the reference options below when available. |
+| Does one restored file match its original receipt entry? | `check FILE --manifest RECEIPT --entry ORIGINAL_PATH` | Use the original relative path, even after a rename. Compare size and SHA-256. Keep the rest of the restore unverified. |
 | Did the sender deliver every listed file and nothing extra? | `verify COPY --sums LIST` | Use a complete list kept outside the copy. Report missing, extra and changed files. Empty directories are outside this check. |
 | Prepare a transfer | `manifest FOLDER --out RECEIPT` | New output. Retain `manifest_sha256` separately before transfer. |
 | Did my restore or copy change? | `verify COPY --manifest RECEIPT` | Compare the entire tree. Report missing, extra, changed files and directory changes separately. |

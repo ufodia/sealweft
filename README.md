@@ -51,6 +51,14 @@ python -I -B skills/sealweft/scripts/sealweft.py --json verify examples/received
 | `draft.txt` | Unexpected addition |
 | `notes.txt` | Unchanged |
 
+**What if you recovered only the notes?** Check the local copy against one entry in the original receipt. This example exits **0** even though the folder check above exits **1**. If you rename the local copy, keep the original relative path in `--entry`.
+
+```sh
+python -I -B skills/sealweft/scripts/sealweft.py --json check examples/received/notes.txt --manifest examples/receipt.json --entry notes.txt --pin 683034e615ecc165323c656b36f6a63b2db6a7876bf167c696f50e492177cbb1
+```
+
+The pin covers the entire receipt. The [file check](skills/sealweft/references/verification.md#one-file-from-a-receipt) covers only the selected file's size and SHA-256. Keep the rest of the restore open for review.
+
 You can check the same delivery against [a standard SHA512SUMS list](examples/SHA512SUMS). Expect the same three differences. The example pin covers the list bytes with SHA-256. The file rows use SHA-512.
 
 ```sh

@@ -68,6 +68,65 @@ class HandoffCLI(unittest.TestCase):
         self.assertEqual(result["integrity"], "match")
         self.assertEqual(result["authenticity"], "unverified")
 
+    def test_one_renamed_restore_uses_exact_nested_row_and_never_claims_whole_tree(self):
+        entry = "reports/Özet 1.bin"
+        original = self.root / entry
+        original.parent.mkdir()
+        original.write_bytes(b"restored")
+        (self.root / original.name).write_bytes(b"unrelated")
+        pin = self.manifest()
+        restored = self.base / "renamed.bin"
+        original.rename(restored)
+        self.item.unlink()
+        args = ("check", restored, "--manifest", self.ref, "--entry", entry)
+        provisional = self.command(3, *args)
+        matched = self.command(0, *args, "--pin", pin)
+        self.assertEqual((provisional["outcome"], matched["outcome"]), ("unanchored", "verified"))
+        self.assertEqual((matched["anchor"], matched["reference_sha256"]), ("metadata_digest", pin))
+        self.assertEqual((matched["algorithm"], matched["observed"]), ("sha256", digest(b"restored")))
+        self.command(1, "verify", self.root, "--manifest", self.ref, "--pin", pin)
+        restored.write_bytes(b"RESTORED")
+        mismatch = self.command(1, *args, "--pin", pin)
+        for result in (provisional, matched, mismatch):
+            self.assertEqual(result["verification_target"], "manifest_entry")
+            self.assertIn("scope", result)
+            for name in (original.name, restored.name, self.item.name):
+                self.assertNotIn(name, json.dumps(result, ensure_ascii=False))
+
+    def test_receipt_entry_needs_both_digest_and_byte_count(self):
+        self.manifest()
+        body = json.loads(self.ref.read_bytes())
+        body["files"][0]["bytes"] += 1
+        self.ref.write_bytes(json.dumps(body).encode())
+        result = self.command(1, "check", self.item, "--manifest", self.ref, "--entry", self.item.name,
+                              "--pin", digest(self.ref.read_bytes()))
+        self.assertEqual(result["observed"], digest(self.item.read_bytes()))
+        self.assertEqual(result["integrity"], "mismatch")
+
+    def test_receipt_entry_selection_is_exact_and_precedes_local_file_access(self):
+        (self.root / "folder").mkdir()
+        (self.root / "Özet").write_bytes(b"")
+        pin = self.manifest()
+        self.command(0, "check", self.root / "Özet", "--manifest", self.ref, "--entry", "Özet", "--pin", pin)
+        args = ("check", self.base / "unavailable", "--manifest", self.ref)
+        self.assertEqual(self.command(2, *args)["code"], "missing_entry")
+        for name in ("folder", "ÖZET", "O\u0308zet", "./Özet", "../Özet", "/Özet", "folder\\Özet"):
+            with self.subTest(name=name):
+                result = self.command(2, *args, "--entry", name)
+                self.assertEqual(result["code"], "entry_missing")
+                self.assertNotIn(name, json.dumps(result, ensure_ascii=False))
+        for source in ("--sums", "--sums512", "--sha256", "--sha512"):
+            self.assertEqual(self.command(2, *args, "--entry", "Özet", source, "value")["code"], "arguments")
+
+    def test_receipt_entry_rejects_invalid_other_rows_after_authentication(self):
+        pin = self.manifest()
+        body = json.loads(self.ref.read_bytes())
+        body["files"].append(dict(body["files"][0], path="missing-parent/unrelated.txt"))
+        self.ref.write_bytes(json.dumps(body).encode())
+        args = ("check", self.item, "--manifest", self.ref, "--entry", self.item.name)
+        self.assertEqual(self.command(1, *args, "--pin", pin)["code"], "reference_mismatch")
+        self.assertEqual(self.command(2, *args, "--pin", digest(self.ref.read_bytes()))["code"], "invalid_manifest")
+
     def test_changed_same_size_missing_and_extra_are_separate_and_private(self):
         gone = self.root / "missing-note.txt"
         gone.write_bytes(b"old")

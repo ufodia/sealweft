@@ -47,12 +47,13 @@ def arguments(argv):
         sub.add_argument("--ssh-keygen", help="absolute path to a trusted ssh-keygen")
 
     command("hash", "Compute a SHA-256 digest without making a verification claim.", "file")
-    sub = command("check", "Compare one file against a digest or a named checksum entry.", "file")
+    sub = command("check", "Compare one file with a digest, a checksum list entry or a receipt entry.", "file")
     source = sub.add_mutually_exclusive_group(required=True)
     source.add_argument("--sha256")
     source.add_argument("--sha512")
+    source.add_argument("--manifest", type=Path, help="SealWeft receipt for a single restored file")
     lists(source)
-    sub.add_argument("--entry", help="exact relative filename in the list, including case")
+    sub.add_argument("--entry", help="exact relative file path in the list or receipt, including case and / separators")
     reference(sub)
 
     sub = command("manifest", "Inventory a folder and write a new receipt outside it.", "root")
@@ -123,16 +124,28 @@ def read_list(args):
     return algorithm, data, references(args, data)
 
 
+def read_manifest(args):
+    data = read_small(args.manifest, tree.MAX_METADATA)
+    trust = references(args, data)
+    return tree.parse(data), trust
+
+
 def check(args):
-    if args.sums is not None or args.sums512 is not None:
+    if args.manifest is not None or args.sums is not None or args.sums512 is not None:
         if not args.entry:
             raise Problem("missing_entry", "Specify the exact listed filename with --entry.")
+        if args.manifest is not None:
+            wanted, trust = read_manifest(args)
+            status, result = verdict(dict(trust, **tree.compare_entry(args.file, wanted, args.entry)))
+            result.update(verification_target="manifest_entry",
+                          scope="One file's size and SHA-256 only. No other files or directories were checked.")
+            return status, result
         algorithm, data, result = read_list(args)
         expected = tree.select_sum(data, args.entry, algorithm)
     else:
         if any(v is not None for v in (args.entry, args.signature, args.public_key,
                                        args.fingerprint, args.ssh_keygen, args.pin)):
-            raise Problem("unexpected_options", "Metadata options require --sums or --sums512.")
+            raise Problem("unexpected_options", "Metadata options require --manifest, --sums or --sums512.")
         algorithm = "sha256" if args.sha256 is not None else "sha512"
         expected = full_hex(getattr(args, algorithm), 64 if algorithm == "sha256" else 128)
         result = {"anchor": "supplied_digest", "authenticity": "unverified"}
@@ -160,9 +173,7 @@ def verify(args):
     if args.manifest is None:
         algorithm, data, trust = read_list(args)
         return verdict(dict(trust, **tree.compare_sums(args.root, data, algorithm, args.details)))
-    data = read_small(args.manifest, tree.MAX_METADATA)
-    trust = references(args, data)
-    wanted = tree.parse(data)
+    wanted, trust = read_manifest(args)
     actual = tree.inventory(args.root)
     return verdict(dict(trust, files=len(actual["files"]), directories=len(actual["directories"]),
                         **tree.compare(wanted, actual, args.details)))
@@ -262,7 +273,8 @@ def main(argv):
     if "--json" in argv:
         print(json.dumps(result, ensure_ascii=True, sort_keys=True))
     else:
-        label = "ZIP MEMBERS | " if result.get("verification_target") == "zip_members" else ""
+        labels = {"zip_members": "ZIP MEMBERS | ", "manifest_entry": "ONE FILE | "}
+        label = labels.get(result.get("verification_target"), "")
         print("SealWeft | " + label + result["outcome"].upper())
         for key, value in result.items():
             if key not in {"exit", "outcome"}:
