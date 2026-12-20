@@ -78,6 +78,15 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .usage a{display:inline-block;margin-top:23px;font-size:17px;font-weight:600}
 .usage p{color:#e3e7ef}
 .clip{min-width:0}
+.clip .row{flex-wrap:wrap;gap:12px}
+.host-picker{display:flex;align-items:center;min-width:0}
+.host-picker select{color-scheme:dark;background:var(--night);color:var(--glow);border:1px solid #ffffff55;padding:9px 10px;border-radius:9px;min-height:44px;max-width:100%;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.host-picker select:focus-visible,.setup summary:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
+.setup{margin-top:18px;border-top:1px solid #ffffff42;padding-top:12px}
+.setup summary{padding:10px 0;margin-bottom:12px;color:var(--glow);font-weight:600;cursor:pointer}
+.setup code{margin:12px 0;padding:14px;border-radius:9px;background:#0003;white-space:pre-wrap}
+.usage .setup p,.usage .setup code{font-size:15px;line-height:1.6}
+
 .row{gap:18px;border-bottom:1px solid #ffffff42;padding-bottom:15px}
 .copy{min-height:44px;color:var(--night);background:var(--glow);padding:10px 15px;font-size:15px;font-weight:600}
 .copy:hover{background:#fff}
@@ -269,9 +278,21 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <span lang="en"><a href="https://github.com/ufodia/sealweft#install-the-agent-skill">Installation guide ↗</a></span><span lang="tr"><a href="https://github.com/ufodia/sealweft/blob/main/README.tr.md#beceriyi-kur">Kurulum kılavuzu ↗</a></span>
 </div>
 <div class="clip">
-<div class="row"><span class="caption">Codex · <span lang="en">Prompt</span><span lang="tr">İstek</span></span><button type="button" class="copy" id="copy"><span lang="en">Copy prompt</span><span lang="tr">İsteği kopyala</span></button></div>
+<div class="row"><label class="host-picker">
+<select id="host" aria-label="Prompt format" autocomplete="off">
+<option value="$sealweft">Codex</option>
+<option value="/sealweft">Claude Code</option>
+<option value="/sealweft:sealweft">Claude Code · Plugin</option>
+</select></label><button type="button" class="copy" id="copy"><span lang="en">Copy prompt</span><span lang="tr">İsteği kopyala</span></button></div>
 <code tabindex="0" id="prompt"><span lang="en">$sealweft Compare the restored folder with my original receipt and independently saved digest. Summarize missing, added and changed files without disclosing filenames.</span><span lang="tr">$sealweft Geri yüklenen klasörü ilk liste ve ayrı kaydettiğim özetle karşılaştır. Dosya adlarını açıklamadan eksik, fazla ve değişmiş dosyaları özetle.</span></code>
 <p id="status" role="status"></p>
+<details class="setup">
+<summary><span lang="en">Install the Claude Code plugin</span><span lang="tr">Claude Code eklentisini kur</span></summary>
+<p><span lang="en">Run these commands in Claude Code if you haven't installed the skill as a folder.</span><span lang="tr">Beceriyi klasör olarak kurmadıysan Claude Code’da bu komutları sırayla çalıştır.</span></p>
+<code tabindex="0">/plugin marketplace add ufodia/sealweft
+/plugin install sealweft@sealweft</code>
+<p><span lang="en">Choose “Claude Code · Plugin” above and copy the prompt.</span><span lang="tr">Yukarıda “Claude Code · Plugin” seçeneğini seç ve isteği kopyala.</span></p>
+</details>
 </div>
 </section>
 </main>
@@ -309,6 +330,7 @@ function language(code){
   choose('language').textContent=code==='tr'?'EN':'TR'
   choose('language').setAttribute('aria-label',code==='tr'?'Switch to English':'Türkçe göster')
   document.title=document.querySelector('h1 [lang='+code+']').innerText.replace(/\s+/g,' ')+' · '+document.querySelector('.brand').innerText.trim()
+  choose('host').setAttribute('aria-label',code==='tr'?'İstek biçimi':'Prompt format')
   clearTimeout(timer)
   choose('status').textContent=''
 }
@@ -321,6 +343,18 @@ choose('language').addEventListener('click',()=>{
   else url.searchParams.delete('lang')
   if(url.protocol!=='file:')history.replaceState(null,'',url)
 })
+const hostPicker=choose('host')
+function syncPrompt(){
+  for(const line of choose('prompt').querySelectorAll('[lang]')){
+    const text=line.textContent
+    line.textContent=hostPicker.value+text.slice(text.indexOf(' '))
+  }
+  clearTimeout(timer)
+  choose('status').textContent=''
+}
+hostPicker.addEventListener('change',syncPrompt)
+window.addEventListener('pageshow',syncPrompt)
+syncPrompt()
 copy.addEventListener('click',async()=>{
   const code=choose('prompt').querySelector('[lang='+page.lang+']')
   let msg
