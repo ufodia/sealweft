@@ -78,6 +78,17 @@ python -I -B tools/install_skill.py --host codex --scope user
 
 User scope targets `~/.agents/skills/sealweft` and/or `~/.claude/skills/sealweft`. Project scope uses the current directory instead of the home directory. Run the installer by absolute path from the intended project for `--scope project`. Refresh skill discovery or open a new session. A manual installation can copy [the complete skill folder](skills/sealweft) to an empty corresponding destination.
 
+**Claude Code plugin**
+
+~~~text
+/plugin marketplace add ufodia/sealweft
+/plugin install sealweft@sealweft
+~~~
+
+Invoke `/sealweft:sealweft`. Choose one Claude Code installation method to avoid loading duplicate copies.
+
+To [update the plugin](https://code.claude.com/docs/en/plugins/install), run `claude plugin update sealweft@sealweft` in your terminal, then `/reload-plugins` in the session. This repository uses the Git revision as the plugin version. Claude Code may warn about the omitted version during validation.
+
 > $sealweft Check the restored folder against the signed inventory. I have the sender’s fingerprint from our original agreement. Keep filenames private and tell me whether to keep the old copy.
 
 ## Pick a workflow

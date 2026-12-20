@@ -83,6 +83,17 @@ python -I -B tools/install_skill.py --host codex --scope user
 - `--host codex` kurulumu `~/.agents/skills/sealweft` altına yapar. `claude` seçeneği `~/.claude/skills/sealweft` yolunu, `both` ise iki yolu kullanır.
 - Yalnızca belirli bir proje için hedef klasöre geç. Kurucuyu tam yoluyla çağırıp `--scope project` seç. Beceri listesini yenile veya yeni oturum aç.
 
+**Claude Code eklentisi**
+
+~~~text
+/plugin marketplace add ufodia/sealweft
+/plugin install sealweft@sealweft
+~~~
+
+Eklentiyi `/sealweft:sealweft` komutuyla çağırabilirsiniz. Aynı becerinin iki kez yüklenmesini önlemek için Claude Code'da tek kurulum yöntemi kullanın.
+
+[Güncellemek için](https://code.claude.com/docs/en/plugins/install) terminalde `claude plugin update sealweft@sealweft` çalıştırın. Açık oturumda `/reload-plugins` komutunu kullanın. Eklenti sürümü Git revizyonundan alınır. Doğrulama sırasında sabit sürüm belirtilmediğine dair uyarı görebilirsiniz.
+
 **Sohbette deneyebileceğin istekler**
 
 > $sealweft Yedekten dönen klasörü, geçişten önce kaydettiğim liste ve ayrı tuttuğum SHA-256 ile kontrol et. Dosya adlarını göstermeden farkları say.

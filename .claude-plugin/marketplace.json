@@ -1,0 +1,15 @@
+{
+  "name": "sealweft",
+  "description": "Install the sealweft skill as a Claude Code plugin.",
+  "owner": {
+    "name": "ufodia",
+    "url": "https://github.com/ufodia"
+  },
+  "plugins": [
+    {
+      "name": "sealweft",
+      "source": "./",
+      "description": "Local cryptographic checks for file handoffs. Verify signed inventories, compare ZIP payloads and encrypt to a pinned age recipient."
+    }
+  ]
+}

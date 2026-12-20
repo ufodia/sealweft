@@ -1,0 +1,19 @@
+{
+  "name": "sealweft",
+  "description": "Local cryptographic checks for file handoffs. Verify signed inventories, compare ZIP payloads and encrypt to a pinned age recipient.",
+  "author": {
+    "name": "ufodia",
+    "url": "https://github.com/ufodia"
+  },
+  "homepage": "https://ufodia.github.io/sealweft/",
+  "repository": "https://github.com/ufodia/sealweft",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "checksums",
+    "file-integrity",
+    "backup-verification",
+    "openssh",
+    "age-encryption"
+  ]
+}
